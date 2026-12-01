@@ -2,11 +2,11 @@
 id: 009-preserve-routes-copy-and-shell
 unit: 003-mobile-presentation
 intent: 006-refactor-app-architecture
-status: draft
+status: complete
 priority: must
 created: '2026-12-01T09:09:00Z'
 assigned_bolt: 040-mobile-presentation
-implemented: false
+implemented: true
 ---
 
 # Story: 009-preserve-routes-copy-and-shell
