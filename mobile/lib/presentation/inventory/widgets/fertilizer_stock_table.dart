@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/inventory/inventory_usecases.dart';
+import 'package:mobile/domain/use_cases/inventory/list_fertilizer_stock_updates_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
@@ -40,24 +39,26 @@ class FertilizerStockTableState extends State<FertilizerStockTable> {
       _loading = true;
       _error = null;
     });
-    try {
-      final page = await getIt<ListFertilizerStockUpdates>()(
-        limit: widget.pageSize,
-        offset: _offset,
-      );
-      if (!mounted) return;
-      setState(() {
-        _rows = page.items;
-        _total = page.total;
-        _loading = false;
-      });
-    } on Failure catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
-    }
+    final result = await getIt<ListFertilizerStockUpdatesUseCase>()(
+      limit: widget.pageSize,
+      offset: _offset,
+    );
+    if (!mounted) return;
+    result.when(
+      success: (page) {
+        setState(() {
+          _rows = page.items;
+          _total = page.total;
+          _loading = false;
+        });
+      },
+      failure: (failure) {
+        setState(() {
+          _error = failure.message;
+          _loading = false;
+        });
+      },
+    );
   }
 
   String _summary(AppLocalizations l10n) {
@@ -80,10 +81,7 @@ class FertilizerStockTableState extends State<FertilizerStockTable> {
         SizedBox(height: tokens.space2),
         if (_error != null) ErrorView(message: _error!),
         if (_loading)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: LoadingView(),
-          )
+          const Padding(padding: EdgeInsets.all(16), child: LoadingView())
         else if (_rows.isEmpty && _error == null)
           Text(l10n.noFertilizerStockUpdates)
         else if (_rows.isNotEmpty) ...[

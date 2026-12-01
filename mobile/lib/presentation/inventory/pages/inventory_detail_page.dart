@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/inventory/inventory_usecases.dart';
+import 'package:mobile/domain/use_cases/inventory/add_stock_update_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/archive_inventory_item_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/get_inventory_item_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/list_stock_updates_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/update_inventory_item_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/presentation/shared/widgets/form_field_column.dart';
@@ -84,23 +87,37 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
       _loading = true;
       _error = null;
     });
-    try {
-      final item = await getIt<GetInventoryItem>()(widget.itemId);
-      final updates = await getIt<ListStockUpdates>()(widget.itemId);
-      if (!mounted) return;
-      _hydrate(item);
-      setState(() {
-        _item = item;
-        _updates = updates.items;
-        _loading = false;
-      });
-    } on Failure catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
-    }
+    final itemResult = await getIt<GetInventoryItemUseCase>()(widget.itemId);
+    if (!mounted) return;
+    final item = await itemResult.when(
+      success: (value) async => value,
+      failure: (failure) async {
+        setState(() {
+          _error = failure.message;
+          _loading = false;
+        });
+        return null;
+      },
+    );
+    if (item == null || !mounted) return;
+    final updatesResult = await getIt<ListStockUpdatesUseCase>()(widget.itemId);
+    if (!mounted) return;
+    updatesResult.when(
+      success: (updates) {
+        _hydrate(item);
+        setState(() {
+          _item = item;
+          _updates = updates.items;
+          _loading = false;
+        });
+      },
+      failure: (failure) {
+        setState(() {
+          _error = failure.message;
+          _loading = false;
+        });
+      },
+    );
   }
 
   Future<void> _save() async {
@@ -108,25 +125,27 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
       _saving = true;
       _error = null;
     });
-    try {
-      await getIt<UpdateInventoryItem>()(
-        widget.itemId,
-        buildInventoryItemUpdateParams(
-          name: _name,
-          unit: _unit,
-          pricePerUnit: _pricePerUnit,
-          note: _note,
-          category: _category,
-        ),
-      );
-      if (!mounted) return;
-      setState(() => _editing = false);
-      await _load();
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final result = await getIt<UpdateInventoryItemUseCase>()(
+      widget.itemId,
+      buildInventoryItemUpdateParams(
+        name: _name,
+        unit: _unit,
+        pricePerUnit: _pricePerUnit,
+        note: _note,
+        category: _category,
+      ),
+    );
+    if (!mounted) return;
+    await result.when(
+      success: (_) async {
+        setState(() => _editing = false);
+        await _load();
+      },
+      failure: (failure) async {
+        setState(() => _error = failure.message);
+      },
+    );
+    if (mounted) setState(() => _saving = false);
   }
 
   Future<void> _archive() async {
@@ -149,30 +168,36 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
       ),
     );
     if (ok != true) return;
-    try {
-      await getIt<ArchiveInventoryItem>()(widget.itemId);
-      await _load();
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    }
+    final result = await getIt<ArchiveInventoryItemUseCase>()(widget.itemId);
+    if (!mounted) return;
+    await result.when(
+      success: (_) async => _load(),
+      failure: (failure) async {
+        setState(() => _error = failure.message);
+      },
+    );
   }
 
   Future<void> _addStock() async {
     setState(() => _error = null);
-    try {
-      await getIt<AddStockUpdate>()(
-        itemId: widget.itemId,
-        occurredAt: _occurredAt.text.trim(),
-        changeType: _changeType,
-        quantityChange: _quantityChange.text.trim(),
-        reason: _reason.text.trim().isEmpty ? null : _reason.text.trim(),
-      );
-      _quantityChange.clear();
-      _reason.clear();
-      await _load();
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    }
+    final result = await getIt<AddStockUpdateUseCase>()(
+      itemId: widget.itemId,
+      occurredAt: _occurredAt.text.trim(),
+      changeType: _changeType,
+      quantityChange: _quantityChange.text.trim(),
+      reason: _reason.text.trim().isEmpty ? null : _reason.text.trim(),
+    );
+    if (!mounted) return;
+    await result.when(
+      success: (_) async {
+        _quantityChange.clear();
+        _reason.clear();
+        await _load();
+      },
+      failure: (failure) async {
+        setState(() => _error = failure.message);
+      },
+    );
   }
 
   @override
@@ -247,18 +272,13 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
             title: Text(l10n.totalPrice),
             subtitle: Text(item.totalPrice),
           ),
-          ListTile(
-            title: Text(l10n.note),
-            subtitle: Text(item.note ?? '—'),
-          ),
+          ListTile(title: Text(l10n.note), subtitle: Text(item.note ?? '—')),
         ],
         const Divider(height: 32),
         Text(l10n.stockUpdates, style: Theme.of(context).textTheme.titleLarge),
         ..._updates.map(
           (row) => ListTile(
-            title: Text(
-              '${row.changeType.name}: ${row.quantityChange}',
-            ),
+            title: Text('${row.changeType.name}: ${row.quantityChange}'),
             subtitle: Text(row.occurredAt),
           ),
         ),
@@ -290,7 +310,9 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
               ),
               TextField(
                 controller: _quantityChange,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(labelText: l10n.quantityChange),
               ),
               TextField(

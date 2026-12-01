@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/crop/crops_usecases.dart';
+import 'package:mobile/domain/use_cases/crop/create_crop_name_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/l10n/app_localizations.dart';
@@ -33,17 +32,15 @@ class _CropNameCreatePageState extends State<CropNameCreatePage> {
       _saving = true;
       _error = null;
     });
-    try {
-      final cropName = await getIt<CreateCropName>()(
-        buildCropNameWriteParams(name: _name, notes: _notes),
-      );
-      if (!mounted) return;
-      context.go(AppRoutes.cropName(cropName.id));
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final result = await getIt<CreateCropNameUseCase>()(
+      buildCropNameWriteParams(name: _name, notes: _notes),
+    );
+    if (!mounted) return;
+    result.when(
+      success: (cropName) => context.go(AppRoutes.cropName(cropName.id)),
+      failure: (failure) => setState(() => _error = failure.message),
+    );
+    if (mounted) setState(() => _saving = false);
   }
 
   @override

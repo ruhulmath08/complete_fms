@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/ledger/ledger_usecases.dart';
+import 'package:mobile/domain/use_cases/ledger/create_ledger_entry_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/l10n/app_localizations.dart';
@@ -48,24 +47,22 @@ class _LedgerCreatePageState extends State<LedgerCreatePage> {
       _saving = true;
       _error = null;
     });
-    try {
-      final entry = await getIt<CreateLedgerEntry>()(
-        buildLedgerEntryWriteParams(
-          occurredAt: _occurredAt,
-          amount: _amount,
-          unit: _unit,
-          note: _note,
-          entryType: _entryType,
-          category: _category,
-        ),
-      );
-      if (!mounted) return;
-      context.go(AppRoutes.ledgerEntry(entry.id));
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final result = await getIt<CreateLedgerEntryUseCase>()(
+      buildLedgerEntryWriteParams(
+        occurredAt: _occurredAt,
+        amount: _amount,
+        unit: _unit,
+        note: _note,
+        entryType: _entryType,
+        category: _category,
+      ),
+    );
+    if (!mounted) return;
+    result.when(
+      success: (entry) => context.go(AppRoutes.ledgerEntry(entry.id)),
+      failure: (failure) => setState(() => _error = failure.message),
+    );
+    if (mounted) setState(() => _saving = false);
   }
 
   @override

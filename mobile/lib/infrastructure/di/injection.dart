@@ -57,10 +57,41 @@ import 'package:mobile/domain/use_cases/cow/update_cow_feeding_use_case.dart';
 import 'package:mobile/domain/use_cases/cow/update_cow_use_case.dart';
 import 'package:mobile/domain/use_cases/cow/update_milk_production_use_case.dart';
 import 'package:mobile/domain/use_cases/cow/upload_cow_image_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/crops_usecases.dart';
-import 'package:mobile/domain/use_cases/dashboard/dashboard_usecases.dart';
-import 'package:mobile/domain/use_cases/inventory/inventory_usecases.dart';
-import 'package:mobile/domain/use_cases/ledger/ledger_usecases.dart';
+import 'package:mobile/domain/use_cases/crop/list_crop_names_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/get_crop_name_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/create_crop_name_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/update_crop_name_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/archive_crop_name_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/list_crop_cycles_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/get_crop_cycle_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/create_crop_cycle_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/update_crop_cycle_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/archive_crop_cycle_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/get_crop_cycle_summary_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/list_crop_expenses_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/add_crop_expense_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/list_harvests_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/add_harvest_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/update_crop_expense_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/delete_crop_expense_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/update_harvest_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/delete_harvest_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/list_inventory_items_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/get_inventory_item_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/create_inventory_item_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/update_inventory_item_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/archive_inventory_item_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/list_stock_updates_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/add_stock_update_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/list_fertilizer_stock_updates_use_case.dart';
+import 'package:mobile/domain/use_cases/ledger/list_ledger_entries_use_case.dart';
+import 'package:mobile/domain/use_cases/ledger/get_ledger_entry_use_case.dart';
+import 'package:mobile/domain/use_cases/ledger/create_ledger_entry_use_case.dart';
+import 'package:mobile/domain/use_cases/ledger/update_ledger_entry_use_case.dart';
+import 'package:mobile/domain/use_cases/ledger/archive_ledger_entry_use_case.dart';
+import 'package:mobile/domain/use_cases/ledger/get_period_totals_use_case.dart';
+import 'package:mobile/domain/use_cases/ledger/get_ledger_series_use_case.dart';
+import 'package:mobile/domain/use_cases/dashboard/get_dashboard_aggregates_use_case.dart';
 import 'package:mobile/domain/use_cases/poultry/add_egg_production_use_case.dart';
 import 'package:mobile/domain/use_cases/poultry/add_poultry_feeding_use_case.dart';
 import 'package:mobile/domain/use_cases/poultry/archive_poultry_group_use_case.dart';
@@ -205,41 +236,81 @@ void configureDependencies({bool reset = false}) {
     ..registerLazySingleton(
       () => DeletePoultryFeedingUseCase(repository: poultryRepo),
     )
-    ..registerLazySingleton(() => ListCropNames(cropsRepo))
-    ..registerLazySingleton(() => GetCropName(cropsRepo))
-    ..registerLazySingleton(() => CreateCropName(cropsRepo))
-    ..registerLazySingleton(() => UpdateCropName(cropsRepo))
-    ..registerLazySingleton(() => ArchiveCropName(cropsRepo))
-    ..registerLazySingleton(() => ListCropCycles(cropsRepo))
-    ..registerLazySingleton(() => GetCropCycle(cropsRepo))
-    ..registerLazySingleton(() => CreateCropCycle(cropsRepo))
-    ..registerLazySingleton(() => UpdateCropCycle(cropsRepo))
-    ..registerLazySingleton(() => ArchiveCropCycle(cropsRepo))
-    ..registerLazySingleton(() => GetCropCycleSummary(cropsRepo))
-    ..registerLazySingleton(() => ListCropExpenses(cropsRepo))
-    ..registerLazySingleton(() => AddCropExpense(cropsRepo))
-    ..registerLazySingleton(() => ListHarvests(cropsRepo))
-    ..registerLazySingleton(() => AddHarvest(cropsRepo))
-    ..registerLazySingleton(() => UpdateCropExpense(cropsRepo))
-    ..registerLazySingleton(() => DeleteCropExpense(cropsRepo))
-    ..registerLazySingleton(() => UpdateHarvest(cropsRepo))
-    ..registerLazySingleton(() => DeleteHarvest(cropsRepo))
-    ..registerLazySingleton(() => ListInventoryItems(inventoryRepo))
-    ..registerLazySingleton(() => GetInventoryItem(inventoryRepo))
-    ..registerLazySingleton(() => CreateInventoryItem(inventoryRepo))
-    ..registerLazySingleton(() => UpdateInventoryItem(inventoryRepo))
-    ..registerLazySingleton(() => ArchiveInventoryItem(inventoryRepo))
-    ..registerLazySingleton(() => ListStockUpdates(inventoryRepo))
-    ..registerLazySingleton(() => AddStockUpdate(inventoryRepo))
-    ..registerLazySingleton(() => ListFertilizerStockUpdates(inventoryRepo))
-    ..registerLazySingleton(() => ListLedgerEntries(ledgerRepo))
-    ..registerLazySingleton(() => GetLedgerEntry(ledgerRepo))
-    ..registerLazySingleton(() => CreateLedgerEntry(ledgerRepo))
-    ..registerLazySingleton(() => UpdateLedgerEntry(ledgerRepo))
-    ..registerLazySingleton(() => ArchiveLedgerEntry(ledgerRepo))
-    ..registerLazySingleton(() => GetPeriodTotals(ledgerRepo))
-    ..registerLazySingleton(() => GetLedgerSeries(ledgerRepo))
-    ..registerLazySingleton(() => GetDashboardAggregates(dashboardRepo))
+    ..registerLazySingleton(() => ListCropNamesUseCase(repository: cropsRepo))
+    ..registerLazySingleton(() => GetCropNameUseCase(repository: cropsRepo))
+    ..registerLazySingleton(() => CreateCropNameUseCase(repository: cropsRepo))
+    ..registerLazySingleton(() => UpdateCropNameUseCase(repository: cropsRepo))
+    ..registerLazySingleton(() => ArchiveCropNameUseCase(repository: cropsRepo))
+    ..registerLazySingleton(() => ListCropCyclesUseCase(repository: cropsRepo))
+    ..registerLazySingleton(() => GetCropCycleUseCase(repository: cropsRepo))
+    ..registerLazySingleton(() => CreateCropCycleUseCase(repository: cropsRepo))
+    ..registerLazySingleton(() => UpdateCropCycleUseCase(repository: cropsRepo))
+    ..registerLazySingleton(
+      () => ArchiveCropCycleUseCase(repository: cropsRepo),
+    )
+    ..registerLazySingleton(
+      () => GetCropCycleSummaryUseCase(repository: cropsRepo),
+    )
+    ..registerLazySingleton(
+      () => ListCropExpensesUseCase(repository: cropsRepo),
+    )
+    ..registerLazySingleton(() => AddCropExpenseUseCase(repository: cropsRepo))
+    ..registerLazySingleton(() => ListHarvestsUseCase(repository: cropsRepo))
+    ..registerLazySingleton(() => AddHarvestUseCase(repository: cropsRepo))
+    ..registerLazySingleton(
+      () => UpdateCropExpenseUseCase(repository: cropsRepo),
+    )
+    ..registerLazySingleton(
+      () => DeleteCropExpenseUseCase(repository: cropsRepo),
+    )
+    ..registerLazySingleton(() => UpdateHarvestUseCase(repository: cropsRepo))
+    ..registerLazySingleton(() => DeleteHarvestUseCase(repository: cropsRepo))
+    ..registerLazySingleton(
+      () => ListInventoryItemsUseCase(repository: inventoryRepo),
+    )
+    ..registerLazySingleton(
+      () => GetInventoryItemUseCase(repository: inventoryRepo),
+    )
+    ..registerLazySingleton(
+      () => CreateInventoryItemUseCase(repository: inventoryRepo),
+    )
+    ..registerLazySingleton(
+      () => UpdateInventoryItemUseCase(repository: inventoryRepo),
+    )
+    ..registerLazySingleton(
+      () => ArchiveInventoryItemUseCase(repository: inventoryRepo),
+    )
+    ..registerLazySingleton(
+      () => ListStockUpdatesUseCase(repository: inventoryRepo),
+    )
+    ..registerLazySingleton(
+      () => AddStockUpdateUseCase(repository: inventoryRepo),
+    )
+    ..registerLazySingleton(
+      () => ListFertilizerStockUpdatesUseCase(repository: inventoryRepo),
+    )
+    ..registerLazySingleton(
+      () => ListLedgerEntriesUseCase(repository: ledgerRepo),
+    )
+    ..registerLazySingleton(() => GetLedgerEntryUseCase(repository: ledgerRepo))
+    ..registerLazySingleton(
+      () => CreateLedgerEntryUseCase(repository: ledgerRepo),
+    )
+    ..registerLazySingleton(
+      () => UpdateLedgerEntryUseCase(repository: ledgerRepo),
+    )
+    ..registerLazySingleton(
+      () => ArchiveLedgerEntryUseCase(repository: ledgerRepo),
+    )
+    ..registerLazySingleton(
+      () => GetPeriodTotalsUseCase(repository: ledgerRepo),
+    )
+    ..registerLazySingleton(
+      () => GetLedgerSeriesUseCase(repository: ledgerRepo),
+    )
+    ..registerLazySingleton(
+      () => GetDashboardAggregatesUseCase(repository: dashboardRepo),
+    )
     ..registerFactory(() => SignInBloc(signInUseCase: getIt<SignInUseCase>()))
     ..registerSingleton(apiActivity)
     ..registerLazySingleton(() => LoadingCubit(apiActivity))

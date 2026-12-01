@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/crop/crops_usecases.dart';
+import 'package:mobile/domain/use_cases/crop/list_crop_cycles_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/list_crop_names_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
@@ -36,24 +36,40 @@ class _CropCyclesListPageState extends State<CropCyclesListPage> {
       _loading = true;
       _error = null;
     });
-    try {
-      final names = await getIt<ListCropNames>()(includeArchived: true);
-      final cycles = await getIt<ListCropCycles>()(
-        includeArchived: _includeArchived,
-      );
-      if (!mounted) return;
-      setState(() {
-        _nameById = {for (final name in names.items) name.id: name.name};
-        _cycles = cycles.items;
-        _loading = false;
-      });
-    } on Failure catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
-    }
+    final names = await getIt<ListCropNamesUseCase>()(includeArchived: true);
+    if (!mounted) return;
+    final cyclesResult = await names.when(
+      success: (page) async => page,
+      failure: (failure) async {
+        setState(() {
+          _error = failure.message;
+          _loading = false;
+        });
+        return null;
+      },
+    );
+    if (cyclesResult == null) return;
+    final cycles = await getIt<ListCropCyclesUseCase>()(
+      includeArchived: _includeArchived,
+    );
+    if (!mounted) return;
+    cycles.when(
+      success: (page) {
+        setState(() {
+          _nameById = {
+            for (final name in cyclesResult.items) name.id: name.name,
+          };
+          _cycles = page.items;
+          _loading = false;
+        });
+      },
+      failure: (failure) {
+        setState(() {
+          _error = failure.message;
+          _loading = false;
+        });
+      },
+    );
   }
 
   @override

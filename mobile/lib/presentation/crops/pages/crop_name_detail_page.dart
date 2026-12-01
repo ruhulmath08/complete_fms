@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/crop/crops_usecases.dart';
+import 'package:mobile/domain/use_cases/crop/archive_crop_name_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/get_crop_name_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/update_crop_name_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/presentation/crops/widgets/crop_name_form_fields.dart';
@@ -49,21 +50,23 @@ class _CropNameDetailPageState extends State<CropNameDetailPage> {
       _loading = true;
       _error = null;
     });
-    try {
-      final cropName = await getIt<GetCropName>()(widget.cropNameId);
-      if (!mounted) return;
-      _hydrate(cropName);
-      setState(() {
-        _cropName = cropName;
-        _loading = false;
-      });
-    } on Failure catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
-    }
+    final result = await getIt<GetCropNameUseCase>()(widget.cropNameId);
+    if (!mounted) return;
+    result.when(
+      success: (cropName) {
+        _hydrate(cropName);
+        setState(() {
+          _cropName = cropName;
+          _loading = false;
+        });
+      },
+      failure: (failure) {
+        setState(() {
+          _error = failure.message;
+          _loading = false;
+        });
+      },
+    );
   }
 
   Future<void> _save() async {
@@ -71,21 +74,21 @@ class _CropNameDetailPageState extends State<CropNameDetailPage> {
       _saving = true;
       _error = null;
     });
-    try {
-      final cropName = await getIt<UpdateCropName>()(
-        widget.cropNameId,
-        buildCropNameWriteParams(name: _name, notes: _notes),
-      );
-      if (!mounted) return;
-      setState(() {
-        _cropName = cropName;
-        _editing = false;
-      });
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final result = await getIt<UpdateCropNameUseCase>()(
+      widget.cropNameId,
+      buildCropNameWriteParams(name: _name, notes: _notes),
+    );
+    if (!mounted) return;
+    result.when(
+      success: (cropName) {
+        setState(() {
+          _cropName = cropName;
+          _editing = false;
+        });
+      },
+      failure: (failure) => setState(() => _error = failure.message),
+    );
+    if (mounted) setState(() => _saving = false);
   }
 
   Future<void> _archive() async {
@@ -108,12 +111,14 @@ class _CropNameDetailPageState extends State<CropNameDetailPage> {
       ),
     );
     if (ok != true) return;
-    try {
-      await getIt<ArchiveCropName>()(widget.cropNameId);
-      await _load();
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    }
+    final result = await getIt<ArchiveCropNameUseCase>()(widget.cropNameId);
+    if (!mounted) return;
+    await result.when(
+      success: (_) async => _load(),
+      failure: (failure) async {
+        setState(() => _error = failure.message);
+      },
+    );
   }
 
   @override

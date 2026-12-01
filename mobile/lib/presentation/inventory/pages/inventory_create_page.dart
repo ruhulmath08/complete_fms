@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/inventory/inventory_usecases.dart';
+import 'package:mobile/domain/use_cases/inventory/create_inventory_item_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/l10n/app_localizations.dart';
@@ -41,24 +40,22 @@ class _InventoryCreatePageState extends State<InventoryCreatePage> {
       _saving = true;
       _error = null;
     });
-    try {
-      final item = await getIt<CreateInventoryItem>()(
-        buildInventoryItemCreateParams(
-          name: _name,
-          quantity: _quantity,
-          unit: _unit,
-          pricePerUnit: _pricePerUnit,
-          note: _note,
-          category: _category,
-        ),
-      );
-      if (!mounted) return;
-      context.go(AppRoutes.inventoryItem(item.id));
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final result = await getIt<CreateInventoryItemUseCase>()(
+      buildInventoryItemCreateParams(
+        name: _name,
+        quantity: _quantity,
+        unit: _unit,
+        pricePerUnit: _pricePerUnit,
+        note: _note,
+        category: _category,
+      ),
+    );
+    if (!mounted) return;
+    result.when(
+      success: (item) => context.go(AppRoutes.inventoryItem(item.id)),
+      failure: (failure) => setState(() => _error = failure.message),
+    );
+    if (mounted) setState(() => _saving = false);
   }
 
   @override

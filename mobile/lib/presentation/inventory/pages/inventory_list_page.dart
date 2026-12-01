@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/inventory/inventory_usecases.dart';
+import 'package:mobile/domain/use_cases/inventory/list_inventory_items_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
@@ -38,22 +37,24 @@ class _InventoryListPageState extends State<InventoryListPage> {
       _loading = true;
       _error = null;
     });
-    try {
-      final page = await getIt<ListInventoryItems>()(
-        includeArchived: _includeArchived,
-      );
-      if (!mounted) return;
-      setState(() {
-        _items = page.items;
-        _loading = false;
-      });
-    } on Failure catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
-    }
+    final result = await getIt<ListInventoryItemsUseCase>()(
+      includeArchived: _includeArchived,
+    );
+    if (!mounted) return;
+    result.when(
+      success: (page) {
+        setState(() {
+          _items = page.items;
+          _loading = false;
+        });
+      },
+      failure: (failure) {
+        setState(() {
+          _error = failure.message;
+          _loading = false;
+        });
+      },
+    );
   }
 
   Future<void> _refreshAll() async {
@@ -100,10 +101,7 @@ class _InventoryListPageState extends State<InventoryListPage> {
           ),
           if (_error != null) ErrorView(message: _error!),
           if (_loading)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: LoadingView(),
-            )
+            const Padding(padding: EdgeInsets.all(24), child: LoadingView())
           else if (_items.isEmpty)
             Padding(
               padding: EdgeInsets.all(tokens.space4),
@@ -113,7 +111,8 @@ class _InventoryListPageState extends State<InventoryListPage> {
             for (final item in _items) ...[
               EntityListCard(
                 title: item.name,
-                subtitle: '${inventoryCategoryLabel(l10n, item.category)} · '
+                subtitle:
+                    '${inventoryCategoryLabel(l10n, item.category)} · '
                     '${item.quantity} ${item.unit}'
                     '${item.isArchived ? ' · ${l10n.archived}' : ''}',
                 onTap: () async {

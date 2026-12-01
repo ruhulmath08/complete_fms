@@ -2,23 +2,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/domain/date_ranges.dart';
 import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/dashboard/dashboard_usecases.dart';
+import 'package:mobile/domain/result.dart';
+import 'package:mobile/domain/use_cases/dashboard/get_dashboard_aggregates_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/presentation/dashboard/pages/dashboard_page.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mobile/domain/entities/dashboard/dashboard_aggregates_entity.dart';
 import 'package:mobile/domain/entities/dashboard/dashboard_series_key_entity.dart';
 import 'package:mobile/domain/entities/dashboard/dashboard_series_point_entity.dart';
+
 import '../../support/pump_app.dart';
 
-class _MockGetDashboardAggregates extends Mock
-    implements GetDashboardAggregates {}
+class _MockGetDashboardAggregatesUseCase extends Mock
+    implements GetDashboardAggregatesUseCase {}
 
 DashboardAggregatesEntity _aggregates() {
   List<DashboardSeriesPointEntity> pts(List<String> v) => [
-        for (var i = 0; i < v.length; i++)
-          DashboardSeriesPointEntity(bucketStart: '2026-11-0${i + 1}', value: v[i]),
-      ];
+    for (var i = 0; i < v.length; i++)
+      DashboardSeriesPointEntity(bucketStart: '2026-11-0${i + 1}', value: v[i]),
+  ];
   return DashboardAggregatesEntity(
     from: '2026-11-09',
     to: '2026-11-13',
@@ -36,18 +38,18 @@ DashboardAggregatesEntity _aggregates() {
 }
 
 void main() {
-  late _MockGetDashboardAggregates usecase;
+  late _MockGetDashboardAggregatesUseCase usecase;
 
   setUp(() {
-    usecase = _MockGetDashboardAggregates();
+    usecase = _MockGetDashboardAggregatesUseCase();
     when(
       () => usecase(
         from: any(named: 'from'),
         to: any(named: 'to'),
         grain: any(named: 'grain'),
       ),
-    ).thenAnswer((_) async => _aggregates());
-    getIt.registerSingleton<GetDashboardAggregates>(usecase);
+    ).thenAnswer((_) async => Success(_aggregates()));
+    getIt.registerSingleton<GetDashboardAggregatesUseCase>(usecase);
   });
 
   tearDown(() async {
@@ -66,11 +68,12 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pumpDashboard(tester);
 
-    verify(
-      () => usecase(from: weekStartIso(), to: todayIso(), grain: 'day'),
-    ).called(1);
+    verify(() => usecase(from: weekStartIso(), to: todayIso(), grain: 'day'))
+        .called(1);
 
-    final week = tester.widget<ChoiceChip>(find.byKey(const ValueKey('period-week')));
+    final week = tester.widget<ChoiceChip>(
+      find.byKey(const ValueKey('period-week')),
+    );
     expect(week.selected, isTrue);
 
     for (final label in [
@@ -97,10 +100,7 @@ void main() {
       find.byType(CalendarDatePicker),
     );
     final today = DateTime.now();
-    expect(
-      picker.lastDate,
-      DateTime(today.year, today.month, today.day),
-    );
+    expect(picker.lastDate, DateTime(today.year, today.month, today.day));
   });
 
   testWidgets('switching period refetches with matching range and grain', (
@@ -110,9 +110,8 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('period-year')));
     await tester.pumpAndSettle();
-    verify(
-      () => usecase(from: yearStartIso(), to: todayIso(), grain: 'month'),
-    ).called(1);
+    verify(() => usecase(from: yearStartIso(), to: todayIso(), grain: 'month'))
+        .called(1);
     expect(
       tester
           .widget<ChoiceChip>(find.byKey(const ValueKey('period-year')))
@@ -122,9 +121,8 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('period-day')));
     await tester.pumpAndSettle();
-    verify(
-      () => usecase(from: todayIso(), to: todayIso(), grain: 'day'),
-    ).called(1);
+    verify(() => usecase(from: todayIso(), to: todayIso(), grain: 'day'))
+        .called(1);
   });
 
   testWidgets('shows the failure message when loading fails', (tester) async {
@@ -134,8 +132,10 @@ void main() {
         to: any(named: 'to'),
         grain: any(named: 'grain'),
       ),
-    ).thenThrow(
-      Failure(code: 'FUTURE_DATE_NOT_ALLOWED', message: 'No future dates'),
+    ).thenAnswer(
+      (_) async => Err(
+        Failure(code: 'FUTURE_DATE_NOT_ALLOWED', message: 'No future dates'),
+      ),
     );
     await pumpDashboard(tester);
 

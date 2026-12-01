@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/domain/date_ranges.dart';
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/dashboard/dashboard_usecases.dart';
+import 'package:mobile/domain/use_cases/dashboard/get_dashboard_aggregates_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
 import 'package:mobile/l10n/app_localizations.dart';
@@ -92,24 +91,26 @@ class _DashboardPageState extends State<DashboardPage> {
       _loading = true;
       _error = null;
     });
-    try {
-      final data = await getIt<GetDashboardAggregates>()(
-        from: _range.from,
-        to: _range.to,
-        grain: _range.grain.apiValue,
-      );
-      if (!mounted || requestId != _requestId) return;
-      setState(() {
-        _data = data;
-        _loading = false;
-      });
-    } on Failure catch (e) {
-      if (!mounted || requestId != _requestId) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
-    }
+    final result = await getIt<GetDashboardAggregatesUseCase>()(
+      from: _range.from,
+      to: _range.to,
+      grain: _range.grain.apiValue,
+    );
+    if (!mounted || requestId != _requestId) return;
+    result.when(
+      success: (data) {
+        setState(() {
+          _data = data;
+          _loading = false;
+        });
+      },
+      failure: (failure) {
+        setState(() {
+          _error = failure.message;
+          _loading = false;
+        });
+      },
+    );
   }
 
   String _periodLabel(AppLocalizations l10n, PeriodKind period) =>
@@ -124,39 +125,38 @@ class _DashboardPageState extends State<DashboardPage> {
     AppLocalizations l10n,
     AppTokens tokens,
     DashboardSeriesKeyEntity key,
-  ) =>
-      switch (key) {
-        DashboardSeriesKeyEntity.eggProduction => (
-            title: l10n.chartEggProduction,
-            semantics: l10n.chartEggProductionSemantics,
-            color: tokens.accent,
-          ),
-        DashboardSeriesKeyEntity.henHeadcount => (
-            title: l10n.chartHenHeadcount,
-            semantics: l10n.chartHenHeadcountSemantics,
-            color: const Color(0xFF6B4F2A),
-          ),
-        DashboardSeriesKeyEntity.milk => (
-            title: l10n.chartMilk,
-            semantics: l10n.chartMilkSemantics,
-            color: const Color(0xFF3B6EA5),
-          ),
-        DashboardSeriesKeyEntity.cowProduction => (
-            title: l10n.chartCowProduction,
-            semantics: l10n.chartCowProductionSemantics,
-            color: tokens.primary,
-          ),
-        DashboardSeriesKeyEntity.expensesCost => (
-            title: l10n.chartExpensesCost,
-            semantics: l10n.chartExpensesCostSemantics,
-            color: tokens.danger,
-          ),
-        DashboardSeriesKeyEntity.income => (
-            title: l10n.chartIncome,
-            semantics: l10n.chartIncomeSemantics,
-            color: const Color(0xFF1F7A5A),
-          ),
-      };
+  ) => switch (key) {
+    DashboardSeriesKeyEntity.eggProduction => (
+      title: l10n.chartEggProduction,
+      semantics: l10n.chartEggProductionSemantics,
+      color: tokens.accent,
+    ),
+    DashboardSeriesKeyEntity.henHeadcount => (
+      title: l10n.chartHenHeadcount,
+      semantics: l10n.chartHenHeadcountSemantics,
+      color: const Color(0xFF6B4F2A),
+    ),
+    DashboardSeriesKeyEntity.milk => (
+      title: l10n.chartMilk,
+      semantics: l10n.chartMilkSemantics,
+      color: const Color(0xFF3B6EA5),
+    ),
+    DashboardSeriesKeyEntity.cowProduction => (
+      title: l10n.chartCowProduction,
+      semantics: l10n.chartCowProductionSemantics,
+      color: tokens.primary,
+    ),
+    DashboardSeriesKeyEntity.expensesCost => (
+      title: l10n.chartExpensesCost,
+      semantics: l10n.chartExpensesCostSemantics,
+      color: tokens.danger,
+    ),
+    DashboardSeriesKeyEntity.income => (
+      title: l10n.chartIncome,
+      semantics: l10n.chartIncomeSemantics,
+      color: const Color(0xFF1F7A5A),
+    ),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -232,10 +232,7 @@ class _DashboardPageState extends State<DashboardPage> {
           ),
           if (_error != null) ErrorView(message: _error!),
           if (_loading && data == null)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: LoadingView(),
-            )
+            const Padding(padding: EdgeInsets.all(24), child: LoadingView())
           else if (data != null)
             for (final key in DashboardSeriesKeyEntity.values) ...[
               Builder(

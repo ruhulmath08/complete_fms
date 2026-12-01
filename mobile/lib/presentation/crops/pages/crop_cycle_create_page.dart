@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/crop/crops_usecases.dart';
+import 'package:mobile/domain/use_cases/crop/create_crop_cycle_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/list_crop_names_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/l10n/app_localizations.dart';
@@ -60,21 +60,23 @@ class _CropCycleCreatePageState extends State<CropCycleCreatePage> {
       _loadingNames = true;
       _error = null;
     });
-    try {
-      final page = await getIt<ListCropNames>()(includeArchived: false);
-      if (!mounted) return;
-      setState(() {
-        _cropNames = page.items;
-        _cropNameId = page.items.isNotEmpty ? page.items.first.id : null;
-        _loadingNames = false;
-      });
-    } on Failure catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loadingNames = false;
-      });
-    }
+    final result = await getIt<ListCropNamesUseCase>()(includeArchived: false);
+    if (!mounted) return;
+    result.when(
+      success: (page) {
+        setState(() {
+          _cropNames = page.items;
+          _cropNameId = page.items.isNotEmpty ? page.items.first.id : null;
+          _loadingNames = false;
+        });
+      },
+      failure: (failure) {
+        setState(() {
+          _error = failure.message;
+          _loadingNames = false;
+        });
+      },
+    );
   }
 
   Future<void> _save() async {
@@ -84,25 +86,23 @@ class _CropCycleCreatePageState extends State<CropCycleCreatePage> {
       _saving = true;
       _error = null;
     });
-    try {
-      final cycle = await getIt<CreateCropCycle>()(
-        buildCropCycleWriteParams(
-          cropNameId: cropNameId,
-          plantedAt: _plantedAt,
-          expectedHarvestAt: _expectedHarvestAt,
-          plotName: _plotName,
-          area: _area,
-          location: _location,
-          notes: _notes,
-        ),
-      );
-      if (!mounted) return;
-      context.go(AppRoutes.cropCycle(cycle.id));
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final result = await getIt<CreateCropCycleUseCase>()(
+      buildCropCycleWriteParams(
+        cropNameId: cropNameId,
+        plantedAt: _plantedAt,
+        expectedHarvestAt: _expectedHarvestAt,
+        plotName: _plotName,
+        area: _area,
+        location: _location,
+        notes: _notes,
+      ),
+    );
+    if (!mounted) return;
+    result.when(
+      success: (cycle) => context.go(AppRoutes.cropCycle(cycle.id)),
+      failure: (failure) => setState(() => _error = failure.message),
+    );
+    if (mounted) setState(() => _saving = false);
   }
 
   @override

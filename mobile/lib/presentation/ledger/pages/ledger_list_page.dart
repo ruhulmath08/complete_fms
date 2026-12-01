@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mobile/domain/date_ranges.dart';
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/ledger/ledger_usecases.dart';
+import 'package:mobile/domain/result.dart';
+import 'package:mobile/domain/use_cases/ledger/get_ledger_series_use_case.dart';
+import 'package:mobile/domain/use_cases/ledger/get_period_totals_use_case.dart';
+import 'package:mobile/domain/use_cases/ledger/list_ledger_entries_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
@@ -63,41 +65,56 @@ class _LedgerListPageState extends State<LedgerListPage> {
     super.dispose();
   }
 
+  Future<T?> _take<T>(Result<T> result) {
+    return result.when(
+      success: (value) async => value,
+      failure: (failure) async {
+        if (mounted) {
+          setState(() {
+            _error = failure.message;
+            _loading = false;
+          });
+        }
+        return null;
+      },
+    );
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
       _error = null;
     });
-    try {
-      final from = _from.text.trim();
-      final to = _to.text.trim();
-      final page = await getIt<ListLedgerEntries>()(
+    final from = _from.text.trim();
+    final to = _to.text.trim();
+    final page = await _take(
+      await getIt<ListLedgerEntriesUseCase>()(
         includeArchived: _includeArchived,
         from: from,
         to: to,
-      );
-      final totals = await getIt<GetPeriodTotals>()(from: from, to: to);
-      // Series are never requested past today (backend rejects future dates).
-      final range = normalizeRange(from, to);
-      final series = await getIt<GetLedgerSeries>()(
+      ),
+    );
+    if (page == null || !mounted) return;
+    final totals = await _take(
+      await getIt<GetPeriodTotalsUseCase>()(from: from, to: to),
+    );
+    if (totals == null || !mounted) return;
+    // Series are never requested past today (backend rejects future dates).
+    final range = normalizeRange(from, to);
+    final series = await _take(
+      await getIt<GetLedgerSeriesUseCase>()(
         from: range.from,
         to: range.to,
         grain: grainForRange(range.from, range.to).apiValue,
-      );
-      if (!mounted) return;
-      setState(() {
-        _items = page.items;
-        _totals = totals;
-        _series = series;
-        _loading = false;
-      });
-    } on Failure catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
-    }
+      ),
+    );
+    if (series == null || !mounted) return;
+    setState(() {
+      _items = page.items;
+      _totals = totals;
+      _series = series;
+      _loading = false;
+    });
   }
 
   @override
@@ -173,10 +190,7 @@ class _LedgerListPageState extends State<LedgerListPage> {
           ],
           if (_error != null) ErrorView(message: _error!),
           if (_loading)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: LoadingView(),
-            )
+            const Padding(padding: EdgeInsets.all(24), child: LoadingView())
           else if (_items.isEmpty)
             Padding(
               padding: EdgeInsets.all(tokens.space4),
