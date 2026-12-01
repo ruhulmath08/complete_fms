@@ -1,27 +1,17 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/domain/result.dart';
-import 'package:mobile/domain/use_cases/poultry/add_egg_production_use_case.dart';
-import 'package:mobile/domain/use_cases/poultry/add_poultry_feeding_use_case.dart';
-import 'package:mobile/domain/use_cases/poultry/archive_poultry_group_use_case.dart';
-import 'package:mobile/domain/use_cases/poultry/delete_egg_production_use_case.dart';
-import 'package:mobile/domain/use_cases/poultry/delete_poultry_feeding_use_case.dart';
-import 'package:mobile/domain/use_cases/poultry/get_poultry_group_use_case.dart';
-import 'package:mobile/domain/use_cases/poultry/list_egg_productions_use_case.dart';
-import 'package:mobile/domain/use_cases/poultry/list_poultry_feedings_use_case.dart';
-import 'package:mobile/domain/use_cases/poultry/update_egg_production_use_case.dart';
-import 'package:mobile/domain/use_cases/poultry/update_poultry_feeding_use_case.dart';
-import 'package:mobile/domain/use_cases/poultry/update_poultry_group_use_case.dart';
-import 'package:mobile/infrastructure/di/injection.dart';
-import 'package:mobile/infrastructure/theme/app_theme.dart';
-import 'package:mobile/l10n/app_localizations.dart';
-import 'package:mobile/presentation/shared/widgets/form_field_column.dart';
-import 'package:mobile/presentation/poultry/widgets/poultry_group_form_fields.dart';
 import 'package:mobile/domain/entities/common/acquisition_source_entity.dart';
 import 'package:mobile/domain/entities/poultry/egg_production_entity.dart';
 import 'package:mobile/domain/entities/poultry/poultry_feeding_entity.dart';
 import 'package:mobile/domain/entities/poultry/poultry_group_entity.dart';
 import 'package:mobile/domain/entities/poultry/poultry_type_entity.dart';
+import 'package:mobile/infrastructure/di/injection.dart';
+import 'package:mobile/infrastructure/theme/app_theme.dart';
+import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/presentation/poultry/detail/bloc/poultry_detail_bloc.dart';
+import 'package:mobile/presentation/poultry/widgets/poultry_group_form_fields.dart';
 import 'package:mobile/presentation/shared/widgets/async_state_views.dart';
+import 'package:mobile/presentation/shared/widgets/form_field_column.dart';
 
 String _rowTotal(String quantity, String unitPrice) {
   final qty = double.tryParse(quantity);
@@ -41,16 +31,31 @@ String _formatHistoryDate(String iso) {
 
 String _nowIso() => DateTime.now().toUtc().toIso8601String();
 
-class PoultryDetailPage extends StatefulWidget {
+class PoultryDetailPage extends StatelessWidget {
   const PoultryDetailPage({super.key, required this.groupId});
 
   final String groupId;
 
   @override
-  State<PoultryDetailPage> createState() => _PoultryDetailPageState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          getIt<PoultryDetailBloc>()..add(PoultryDetailStarted(groupId)),
+      child: _PoultryDetailView(groupId: groupId),
+    );
+  }
 }
 
-class _PoultryDetailPageState extends State<PoultryDetailPage> {
+class _PoultryDetailView extends StatefulWidget {
+  const _PoultryDetailView({required this.groupId});
+
+  final String groupId;
+
+  @override
+  State<_PoultryDetailView> createState() => _PoultryDetailViewState();
+}
+
+class _PoultryDetailViewState extends State<_PoultryDetailView> {
   PoultryGroupEntity? _group;
   List<EggProductionEntity> _eggs = const [];
   List<PoultryFeedingEntity> _feedings = const [];
@@ -60,6 +65,8 @@ class _PoultryDetailPageState extends State<PoultryDetailPage> {
   bool _editing = false;
   bool _saving = false;
   String? _error;
+  String _seenBlocError = '';
+  int _seenSignal = 0;
 
   final _name = TextEditingController();
   final _birdCount = TextEditingController();
@@ -86,7 +93,10 @@ class _PoultryDetailPageState extends State<PoultryDetailPage> {
     super.initState();
     _resetEggForm();
     _resetFeedingForm();
-    _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _consume(context.read<PoultryDetailBloc>().state);
+    });
   }
 
   @override
@@ -112,6 +122,43 @@ class _PoultryDetailPageState extends State<PoultryDetailPage> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  void _syncFields(PoultryDetailState state) {
+    _group = state.group;
+    _eggs = state.eggs;
+    _feedings = state.feedings;
+    _loading = state.loading;
+    _saving = state.saving;
+    if (state.errorMessage != _seenBlocError) {
+      _seenBlocError = state.errorMessage;
+      _error = state.errorMessage.isEmpty ? null : state.errorMessage;
+    }
+  }
+
+  void _consume(PoultryDetailState state) {
+    if (state.signalId == _seenSignal) return;
+    _seenSignal = state.signalId;
+    switch (state.signal) {
+      case PoultryDetailSignal.none:
+        return;
+      case PoultryDetailSignal.hydrate:
+        final group = state.group;
+        if (group != null) _hydrateForm(group);
+      case PoultryDetailSignal.exitEdit:
+        final group = state.group;
+        if (group != null) _hydrateForm(group);
+        _editing = false;
+      case PoultryDetailSignal.resetEgg:
+        _resetEggForm();
+      case PoultryDetailSignal.eggDeleted:
+        if (_editingEggId == state.affectedRowId) _resetEggForm();
+      case PoultryDetailSignal.resetFeeding:
+        _resetFeedingForm();
+      case PoultryDetailSignal.feedingDeleted:
+        if (_editingFeedingId == state.affectedRowId) _resetFeedingForm();
+    }
+    if (mounted) setState(() {});
   }
 
   void _hydrateForm(PoultryGroupEntity group) {
@@ -143,109 +190,6 @@ class _PoultryDetailPageState extends State<PoultryDetailPage> {
     _feedNote.clear();
   }
 
-  Future<T?> _take<T>(Result<T> result) {
-    return result.when(
-      success: (value) async => value,
-      failure: (failure) async {
-        if (mounted) setState(() => _error = failure.message);
-        return null;
-      },
-    );
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final group = await _take(
-      await getIt<GetPoultryGroupUseCase>()(widget.groupId),
-    );
-    if (!mounted) return;
-    if (group == null) {
-      setState(() => _loading = false);
-      return;
-    }
-    final eggs = group.eggsEligible
-        ? await _take(await getIt<ListEggProductionsUseCase>()(widget.groupId))
-        : null;
-    if (group.eggsEligible && (eggs == null || !mounted)) {
-      if (mounted) setState(() => _loading = false);
-      return;
-    }
-    final feedings = await _take(
-      await getIt<ListPoultryFeedingsUseCase>()(widget.groupId),
-    );
-    if (feedings == null || !mounted) {
-      if (mounted) setState(() => _loading = false);
-      return;
-    }
-    _hydrateForm(group);
-    setState(() {
-      _group = group;
-      _eggs = eggs?.items ?? const [];
-      _feedings = feedings.items;
-      _loading = false;
-    });
-  }
-
-  Future<void> _save() async {
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    final group = await _take(
-      await getIt<UpdatePoultryGroupUseCase>()(
-        widget.groupId,
-        buildPoultryGroupWriteParams(
-          name: _name,
-          birdCount: _birdCount,
-          dateAcquired: _dateAcquired,
-          purchaseDate: _purchaseDate,
-          purchasePrice: _purchasePrice,
-          notes: _notes,
-          poultryType: _poultryType,
-          acquiredBy: _acquiredBy,
-        ),
-      ),
-    );
-    if (group != null && mounted) {
-      setState(() {
-        _group = group;
-        _editing = false;
-      });
-      await _load();
-    }
-    if (mounted) setState(() => _saving = false);
-  }
-
-  Future<void> _archive() async {
-    final l10n = AppLocalizations.of(context)!;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.archivePoultryGroup),
-        content: Text(l10n.archivePoultryGroupConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.archivePoultryGroup),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    final archived = await _take(
-      await getIt<ArchivePoultryGroupUseCase>()(widget.groupId),
-    );
-    if (archived == null) return;
-    await _load();
-  }
-
   void _startEditEgg(EggProductionEntity row) {
     setState(() {
       _editingEggId = row.id;
@@ -270,34 +214,62 @@ class _PoultryDetailPageState extends State<PoultryDetailPage> {
     });
   }
 
-  Future<void> _saveEgg() async {
-    setState(() => _error = null);
+  void _save() {
+    context.read<PoultryDetailBloc>().add(
+      PoultryDetailSaveRequested(
+        groupId: widget.groupId,
+        params: buildPoultryGroupWriteParams(
+          name: _name,
+          birdCount: _birdCount,
+          dateAcquired: _dateAcquired,
+          purchaseDate: _purchaseDate,
+          purchasePrice: _purchasePrice,
+          notes: _notes,
+          poultryType: _poultryType,
+          acquiredBy: _acquiredBy,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _archive() async {
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.archivePoultryGroup),
+        content: Text(l10n.archivePoultryGroupConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.archivePoultryGroup),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    context.read<PoultryDetailBloc>().add(
+      PoultryDetailArchiveRequested(widget.groupId),
+    );
+  }
+
+  void _saveEgg() {
     final note = _eggNote.text.trim();
-    final saved = _editingEggId != null
-        ? await _take(
-            await getIt<UpdateEggProductionUseCase>()(
-              groupId: widget.groupId,
-              eggId: _editingEggId!,
-              producedAt: _eggProducedAt.text.trim(),
-              quantity: _eggQty.text.trim(),
-              unit: _eggUnit.text.trim(),
-              pricePerUnit: _eggPrice.text.trim(),
-              note: note.isEmpty ? null : note,
-            ),
-          )
-        : await _take(
-            await getIt<AddEggProductionUseCase>()(
-              groupId: widget.groupId,
-              producedAt: _eggProducedAt.text.trim(),
-              quantity: _eggQty.text.trim(),
-              unit: _eggUnit.text.trim(),
-              pricePerUnit: _eggPrice.text.trim(),
-              note: note.isEmpty ? null : note,
-            ),
-          );
-    if (saved == null) return;
-    setState(_resetEggForm);
-    await _load();
+    context.read<PoultryDetailBloc>().add(
+      PoultryEggSaveRequested(
+        groupId: widget.groupId,
+        eggId: _editingEggId,
+        producedAt: _eggProducedAt.text.trim(),
+        quantity: _eggQty.text.trim(),
+        unit: _eggUnit.text.trim(),
+        pricePerUnit: _eggPrice.text.trim(),
+        note: note.isEmpty ? null : note,
+      ),
+    );
   }
 
   Future<void> _deleteEgg(EggProductionEntity row) async {
@@ -318,43 +290,25 @@ class _PoultryDetailPageState extends State<PoultryDetailPage> {
         ],
       ),
     );
-    if (ok != true) return;
-    final deleted = await _take(
-      await getIt<DeleteEggProductionUseCase>()(widget.groupId, row.id),
+    if (ok != true || !mounted) return;
+    context.read<PoultryDetailBloc>().add(
+      PoultryEggDeleteRequested(groupId: widget.groupId, eggId: row.id),
     );
-    if (deleted == null) return;
-    if (_editingEggId == row.id) _resetEggForm();
-    await _load();
   }
 
-  Future<void> _saveFeeding() async {
-    setState(() => _error = null);
+  void _saveFeeding() {
     final note = _feedNote.text.trim();
-    final saved = _editingFeedingId != null
-        ? await _take(
-            await getIt<UpdatePoultryFeedingUseCase>()(
-              groupId: widget.groupId,
-              feedingId: _editingFeedingId!,
-              fedAt: _feedFedAt.text.trim(),
-              feedName: _feedName.text.trim(),
-              quantity: _feedQty.text.trim(),
-              unit: _feedUnit.text.trim(),
-              note: note.isEmpty ? null : note,
-            ),
-          )
-        : await _take(
-            await getIt<AddPoultryFeedingUseCase>()(
-              groupId: widget.groupId,
-              fedAt: _feedFedAt.text.trim(),
-              feedName: _feedName.text.trim(),
-              quantity: _feedQty.text.trim(),
-              unit: _feedUnit.text.trim(),
-              note: note.isEmpty ? null : note,
-            ),
-          );
-    if (saved == null) return;
-    setState(_resetFeedingForm);
-    await _load();
+    context.read<PoultryDetailBloc>().add(
+      PoultryFeedingSaveRequested(
+        groupId: widget.groupId,
+        feedingId: _editingFeedingId,
+        fedAt: _feedFedAt.text.trim(),
+        feedName: _feedName.text.trim(),
+        quantity: _feedQty.text.trim(),
+        unit: _feedUnit.text.trim(),
+        note: note.isEmpty ? null : note,
+      ),
+    );
   }
 
   Future<void> _deleteFeeding(PoultryFeedingEntity row) async {
@@ -375,13 +329,18 @@ class _PoultryDetailPageState extends State<PoultryDetailPage> {
         ],
       ),
     );
-    if (ok != true) return;
-    final deleted = await _take(
-      await getIt<DeletePoultryFeedingUseCase>()(widget.groupId, row.id),
+    if (ok != true || !mounted) return;
+    context.read<PoultryDetailBloc>().add(
+      PoultryFeedingDeleteRequested(groupId: widget.groupId, feedingId: row.id),
     );
-    if (deleted == null) return;
-    if (_editingFeedingId == row.id) _resetFeedingForm();
-    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<PoultryDetailBloc, PoultryDetailState>(
+      listener: (context, state) => _consume(state),
+      child: Builder(builder: _buildScreen),
+    );
   }
 
   DataRow _eggRow(
@@ -461,8 +420,8 @@ class _PoultryDetailPageState extends State<PoultryDetailPage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildScreen(BuildContext context) {
+    _syncFields(context.watch<PoultryDetailBloc>().state);
     final l10n = AppLocalizations.of(context)!;
     if (_loading) return const LoadingView();
     final group = _group;

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/presentation/cows/pages/cow_detail_page.dart';
+import 'package:mobile/presentation/cows/detail/cow_detail_page.dart';
 
 void main() {
   test('rowTotal prefers API total', () {

@@ -1,31 +1,22 @@
+import 'dart:typed_data';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/domain/result.dart';
-import 'package:mobile/domain/use_cases/cow/add_cow_feeding_use_case.dart';
-import 'package:mobile/domain/use_cases/cow/add_milk_production_use_case.dart';
-import 'package:mobile/domain/use_cases/cow/archive_cow_use_case.dart';
-import 'package:mobile/domain/use_cases/cow/delete_cow_feeding_use_case.dart';
-import 'package:mobile/domain/use_cases/cow/delete_milk_production_use_case.dart';
-import 'package:mobile/domain/use_cases/cow/get_cow_use_case.dart';
-import 'package:mobile/domain/use_cases/cow/list_cow_feedings_use_case.dart';
-import 'package:mobile/domain/use_cases/cow/list_milk_productions_use_case.dart';
-import 'package:mobile/domain/use_cases/cow/update_cow_feeding_use_case.dart';
-import 'package:mobile/domain/use_cases/cow/update_cow_use_case.dart';
-import 'package:mobile/domain/use_cases/cow/update_milk_production_use_case.dart';
-import 'package:mobile/domain/use_cases/cow/upload_cow_image_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
 import 'package:mobile/l10n/app_localizations.dart';
-import 'package:mobile/presentation/shared/widgets/form_field_column.dart';
-import 'package:mobile/presentation/shared/widgets/offset_pagination_controls.dart';
+import 'package:mobile/presentation/cows/detail/bloc/cow_detail_bloc.dart';
 import 'package:mobile/presentation/cows/widgets/cow_form_fields.dart';
 import 'package:mobile/presentation/cows/widgets/cow_image_panel.dart';
+import 'package:mobile/presentation/shared/widgets/async_state_views.dart';
+import 'package:mobile/presentation/shared/widgets/form_field_column.dart';
+import 'package:mobile/presentation/shared/widgets/offset_pagination_controls.dart';
 import 'package:mobile/domain/entities/common/acquisition_source_entity.dart';
 import 'package:mobile/domain/entities/cow/cow_entity.dart';
 import 'package:mobile/domain/entities/cow/cow_feeding_entity.dart';
 import 'package:mobile/domain/entities/cow/cow_gender_entity.dart';
 import 'package:mobile/domain/entities/cow/cow_purpose_entity.dart';
 import 'package:mobile/domain/entities/cow/milk_production_entity.dart';
-import 'package:mobile/presentation/shared/widgets/async_state_views.dart';
 
 const _pageSize = 10;
 
@@ -47,16 +38,31 @@ String formatHistoryDate(String iso) {
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
-class CowDetailPage extends StatefulWidget {
+class CowDetailPage extends StatelessWidget {
   const CowDetailPage({super.key, required this.cowId});
 
   final String cowId;
 
   @override
-  State<CowDetailPage> createState() => _CowDetailPageState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          getIt<CowDetailBloc>()..add(CowDetailStarted(cowId: cowId)),
+      child: _CowDetailView(cowId: cowId),
+    );
+  }
 }
 
-class _CowDetailPageState extends State<CowDetailPage> {
+class _CowDetailView extends StatefulWidget {
+  const _CowDetailView({required this.cowId});
+
+  final String cowId;
+
+  @override
+  State<_CowDetailView> createState() => _CowDetailViewState();
+}
+
+class _CowDetailViewState extends State<_CowDetailView> {
   CowEntity? _cow;
   List<MilkProductionEntity> _milk = const [];
   List<CowFeedingEntity> _feedings = const [];
@@ -70,7 +76,12 @@ class _CowDetailPageState extends State<CowDetailPage> {
   bool _editing = false;
   bool _saving = false;
   String? _error;
+  String? _formError;
   String? _imagePath;
+  Uint8List? _remoteBytes;
+  bool _imageLoading = false;
+  bool _imageFailed = false;
+  int _seenSignal = 0;
 
   final _name = TextEditingController();
   final _breed = TextEditingController();
@@ -102,7 +113,10 @@ class _CowDetailPageState extends State<CowDetailPage> {
     super.initState();
     _resetMilkForm();
     _resetFeedingForm();
-    _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _consume(context.read<CowDetailBloc>().state);
+    });
   }
 
   @override
@@ -132,6 +146,50 @@ class _CowDetailPageState extends State<CowDetailPage> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  void _syncFields(CowDetailState state) {
+    _cow = state.cow;
+    _milk = state.milk;
+    _feedings = state.feedings;
+    _milkTotal = state.milkTotal;
+    _feedingTotal = state.feedingTotal;
+    _loading = state.loading;
+    _saving = state.saving;
+    _remoteBytes = state.imageBytes;
+    _imageLoading = state.imageLoading;
+    _imageFailed = state.imageFailed;
+    final blocError = state.errorMessage.isEmpty ? null : state.errorMessage;
+    _error = _formError ?? blocError;
+  }
+
+  void _consume(CowDetailState state) {
+    if (state.signalId == _seenSignal) return;
+    _seenSignal = state.signalId;
+    switch (state.signal) {
+      case CowDetailSignal.none:
+        return;
+      case CowDetailSignal.hydrate:
+        final cow = state.cow;
+        if (cow != null) _hydrateForm(cow);
+        _imagePath = null;
+      case CowDetailSignal.exitEdit:
+        final cow = state.cow;
+        if (cow != null) _hydrateForm(cow);
+        _editing = false;
+        _imagePath = null;
+      case CowDetailSignal.resetMilk:
+        _milkOffset = 0;
+        _resetMilkForm();
+      case CowDetailSignal.milkDeleted:
+        if (_editingMilkId == state.affectedRowId) _resetMilkForm();
+      case CowDetailSignal.resetFeeding:
+        _feedingOffset = 0;
+        _resetFeedingForm();
+      case CowDetailSignal.feedingDeleted:
+        if (_editingFeedingId == state.affectedRowId) _resetFeedingForm();
+    }
+    if (mounted) setState(() {});
   }
 
   void _hydrateForm(CowEntity cow) {
@@ -199,68 +257,7 @@ class _CowDetailPageState extends State<CowDetailPage> {
     });
   }
 
-  Future<T?> _take<T>(Result<T> result) {
-    return result.when(
-      success: (value) async => value,
-      failure: (failure) async {
-        if (mounted) setState(() => _error = failure.message);
-        return null;
-      },
-    );
-  }
-
-  Future<void> _loadMilk() async {
-    if (_cow != null && !_cow!.milkEligible) return;
-    final page = await _take(
-      await getIt<ListMilkProductionsUseCase>()(
-        widget.cowId,
-        limit: _pageSize,
-        offset: _milkOffset,
-      ),
-    );
-    if (page == null || !mounted) return;
-    setState(() {
-      _milk = page.items;
-      _milkTotal = page.total;
-    });
-  }
-
-  Future<void> _loadFeedings() async {
-    final page = await _take(
-      await getIt<ListCowFeedingsUseCase>()(
-        widget.cowId,
-        limit: _pageSize,
-        offset: _feedingOffset,
-      ),
-    );
-    if (page == null || !mounted) return;
-    setState(() {
-      _feedings = page.items;
-      _feedingTotal = page.total;
-    });
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final cow = await _take(await getIt<GetCowUseCase>()(widget.cowId));
-    if (!mounted) return;
-    if (cow == null) {
-      setState(() => _loading = false);
-      return;
-    }
-    _hydrateForm(cow);
-    setState(() {
-      _cow = cow;
-      _loading = false;
-      _imagePath = null;
-    });
-    await Future.wait([_loadMilk(), _loadFeedings()]);
-  }
-
-  Future<void> _save() async {
+  void _save() {
     final l10n = AppLocalizations.of(context)!;
     final params = buildCowWriteParams(
       name: _name,
@@ -277,32 +274,19 @@ class _CowDetailPageState extends State<CowDetailPage> {
       acquiredBy: _acquiredBy,
     );
     if (params == null) {
-      setState(() => _error = l10n.nameBreedRequired);
+      setState(() => _formError = l10n.nameBreedRequired);
       return;
     }
-
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    var cow = await _take(
-      await getIt<UpdateCowUseCase>()(widget.cowId, params),
+    setState(() => _formError = null);
+    context.read<CowDetailBloc>().add(
+      CowDetailSaveRequested(
+        cowId: widget.cowId,
+        params: params,
+        imagePath: _imagePath,
+        milkOffset: _milkOffset,
+        feedingOffset: _feedingOffset,
+      ),
     );
-    final imagePath = _imagePath;
-    if (cow != null && imagePath != null) {
-      cow = await _take(
-        await getIt<UploadCowImageUseCase>()(widget.cowId, imagePath),
-      );
-    }
-    if (cow != null && mounted) {
-      setState(() {
-        _cow = cow;
-        _editing = false;
-        _imagePath = null;
-      });
-      await _load();
-    }
-    if (mounted) setState(() => _saving = false);
   }
 
   Future<void> _archive() async {
@@ -324,45 +308,36 @@ class _CowDetailPageState extends State<CowDetailPage> {
         ],
       ),
     );
-    if (ok != true) return;
-    final archived = await _take(
-      await getIt<ArchiveCowUseCase>()(widget.cowId),
+    if (ok != true || !mounted) return;
+    context.read<CowDetailBloc>().add(
+      CowDetailArchiveRequested(
+        cowId: widget.cowId,
+        milkOffset: _milkOffset,
+        feedingOffset: _feedingOffset,
+      ),
     );
-    if (archived == null) return;
-    await _load();
   }
 
-  Future<void> _saveMilk() async {
-    setState(() => _error = null);
+  Future<void> _loadMilk() async {
+    context.read<CowDetailBloc>().add(
+      CowMilkPageRequested(offset: _milkOffset),
+    );
+  }
+
+  void _saveMilk() {
+    setState(() => _formError = null);
     final note = _milkNote.text.trim();
-    final saved = _editingMilkId != null
-        ? await _take(
-            await getIt<UpdateMilkProductionUseCase>()(
-              cowId: widget.cowId,
-              milkId: _editingMilkId!,
-              producedAt: _milkProducedAt.text.trim(),
-              quantity: _milkQty.text.trim(),
-              unit: _milkUnit.text.trim(),
-              pricePerUnit: _milkPrice.text.trim(),
-              note: note.isEmpty ? null : note,
-            ),
-          )
-        : await _take(
-            await getIt<AddMilkProductionUseCase>()(
-              cowId: widget.cowId,
-              producedAt: _milkProducedAt.text.trim(),
-              quantity: _milkQty.text.trim(),
-              unit: _milkUnit.text.trim(),
-              pricePerUnit: _milkPrice.text.trim(),
-              note: note.isEmpty ? null : note,
-            ),
-          );
-    if (saved == null) return;
-    setState(() {
-      _milkOffset = 0;
-      _resetMilkForm();
-    });
-    await _loadMilk();
+    context.read<CowDetailBloc>().add(
+      CowMilkSaveRequested(
+        cowId: widget.cowId,
+        milkId: _editingMilkId,
+        producedAt: _milkProducedAt.text.trim(),
+        quantity: _milkQty.text.trim(),
+        unit: _milkUnit.text.trim(),
+        pricePerUnit: _milkPrice.text.trim(),
+        note: note.isEmpty ? null : note,
+      ),
+    );
   }
 
   Future<void> _deleteMilk(MilkProductionEntity row) async {
@@ -383,48 +358,37 @@ class _CowDetailPageState extends State<CowDetailPage> {
         ],
       ),
     );
-    if (ok != true) return;
-    final deleted = await _take(
-      await getIt<DeleteMilkProductionUseCase>()(widget.cowId, row.id),
+    if (ok != true || !mounted) return;
+    context.read<CowDetailBloc>().add(
+      CowMilkDeleteRequested(
+        cowId: widget.cowId,
+        milkId: row.id,
+        offset: _milkOffset,
+      ),
     );
-    if (deleted == null) return;
-    if (_editingMilkId == row.id) _resetMilkForm();
-    await _loadMilk();
   }
 
-  Future<void> _saveFeeding() async {
-    setState(() => _error = null);
+  Future<void> _loadFeedings() async {
+    context.read<CowDetailBloc>().add(
+      CowFeedingPageRequested(cowId: widget.cowId, offset: _feedingOffset),
+    );
+  }
+
+  void _saveFeeding() {
+    setState(() => _formError = null);
     final note = _feedNote.text.trim();
-    final saved = _editingFeedingId != null
-        ? await _take(
-            await getIt<UpdateCowFeedingUseCase>()(
-              cowId: widget.cowId,
-              feedingId: _editingFeedingId!,
-              fedAt: _feedFedAt.text.trim(),
-              feedName: _feedName.text.trim(),
-              quantity: _feedQty.text.trim(),
-              unit: _feedUnit.text.trim(),
-              unitCost: _feedUnitCost.text.trim(),
-              note: note.isEmpty ? null : note,
-            ),
-          )
-        : await _take(
-            await getIt<AddCowFeedingUseCase>()(
-              cowId: widget.cowId,
-              fedAt: _feedFedAt.text.trim(),
-              feedName: _feedName.text.trim(),
-              quantity: _feedQty.text.trim(),
-              unit: _feedUnit.text.trim(),
-              unitCost: _feedUnitCost.text.trim(),
-              note: note.isEmpty ? null : note,
-            ),
-          );
-    if (saved == null) return;
-    setState(() {
-      _feedingOffset = 0;
-      _resetFeedingForm();
-    });
-    await _loadFeedings();
+    context.read<CowDetailBloc>().add(
+      CowFeedingSaveRequested(
+        cowId: widget.cowId,
+        feedingId: _editingFeedingId,
+        fedAt: _feedFedAt.text.trim(),
+        feedName: _feedName.text.trim(),
+        quantity: _feedQty.text.trim(),
+        unit: _feedUnit.text.trim(),
+        unitCost: _feedUnitCost.text.trim(),
+        note: note.isEmpty ? null : note,
+      ),
+    );
   }
 
   Future<void> _deleteFeeding(CowFeedingEntity row) async {
@@ -445,13 +409,22 @@ class _CowDetailPageState extends State<CowDetailPage> {
         ],
       ),
     );
-    if (ok != true) return;
-    final deleted = await _take(
-      await getIt<DeleteCowFeedingUseCase>()(widget.cowId, row.id),
+    if (ok != true || !mounted) return;
+    context.read<CowDetailBloc>().add(
+      CowFeedingDeleteRequested(
+        cowId: widget.cowId,
+        feedingId: row.id,
+        offset: _feedingOffset,
+      ),
     );
-    if (deleted == null) return;
-    if (_editingFeedingId == row.id) _resetFeedingForm();
-    await _loadFeedings();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<CowDetailBloc, CowDetailState>(
+      listener: (context, state) => _consume(state),
+      child: Builder(builder: _buildScreen),
+    );
   }
 
   String _paginationSummaryText(AppLocalizations l10n, int offset, int total) {
@@ -735,8 +708,9 @@ class _CowDetailPageState extends State<CowDetailPage> {
     final tokens = AppTokens.of(context);
     final photoLabel = _cowPhotoSemantics(cow, l10n);
     final image = CowImagePanel(
-      cowId: cow.id,
-      hasRemoteImage: cow.imageUrl != null && cow.imageUrl!.isNotEmpty,
+      remoteBytes: _remoteBytes,
+      loadingRemote: _imageLoading,
+      remoteFailed: _imageFailed,
       localPath: _editing ? _imagePath : null,
       canPick: _editing && canWrite,
       onLocalPathChanged: (path) => setState(() => _imagePath = path),
@@ -780,8 +754,8 @@ class _CowDetailPageState extends State<CowDetailPage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildScreen(BuildContext context) {
+    _syncFields(context.watch<CowDetailBloc>().state);
     final l10n = AppLocalizations.of(context)!;
     final tokens = AppTokens.of(context);
     if (_loading) return const LoadingView();
@@ -846,8 +820,9 @@ class _CowDetailPageState extends State<CowDetailPage> {
             onAcquiredByChanged: (v) => setState(() => _acquiredBy = v),
           ),
           CowImagePanel(
-            cowId: cow.id,
-            hasRemoteImage: cow.imageUrl != null && cow.imageUrl!.isNotEmpty,
+            remoteBytes: _remoteBytes,
+            loadingRemote: _imageLoading,
+            remoteFailed: _imageFailed,
             localPath: _imagePath,
             canPick: true,
             onLocalPathChanged: (path) => setState(() => _imagePath = path),

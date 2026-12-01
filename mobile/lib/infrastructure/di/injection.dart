@@ -105,7 +105,16 @@ import 'package:mobile/domain/use_cases/poultry/list_poultry_groups_use_case.dar
 import 'package:mobile/domain/use_cases/poultry/update_egg_production_use_case.dart';
 import 'package:mobile/domain/use_cases/poultry/update_poultry_feeding_use_case.dart';
 import 'package:mobile/domain/use_cases/poultry/update_poultry_group_use_case.dart';
+import 'package:mobile/presentation/auth/farm_settings/bloc/farm_settings_bloc.dart';
+import 'package:mobile/presentation/auth/profile/bloc/profile_bloc.dart';
 import 'package:mobile/presentation/auth/sign_in/bloc/sign_in_bloc.dart';
+import 'package:mobile/presentation/auth/sign_up/bloc/sign_up_bloc.dart';
+import 'package:mobile/presentation/cows/create/bloc/cow_create_bloc.dart';
+import 'package:mobile/presentation/cows/detail/bloc/cow_detail_bloc.dart';
+import 'package:mobile/presentation/cows/list/bloc/cows_list_bloc.dart';
+import 'package:mobile/presentation/poultry/create/bloc/poultry_create_bloc.dart';
+import 'package:mobile/presentation/poultry/detail/bloc/poultry_detail_bloc.dart';
+import 'package:mobile/presentation/poultry/list/bloc/poultry_list_bloc.dart';
 import 'package:mobile/presentation/loading/loading_cubit.dart';
 import 'package:mobile/presentation/locale/locale_cubit.dart';
 import 'package:mobile/presentation/session/session_cubit.dart';
@@ -312,6 +321,71 @@ void configureDependencies({bool reset = false}) {
       () => GetDashboardAggregatesUseCase(repository: dashboardRepo),
     )
     ..registerFactory(() => SignInBloc(signInUseCase: getIt<SignInUseCase>()))
+    ..registerFactory(() => SignUpBloc(signUpUseCase: getIt<SignUpUseCase>()))
+    ..registerFactory(
+      () => ProfileBloc(
+        getProfileUseCase: getIt<GetProfileUseCase>(),
+        getProfileImageBytesUseCase: getIt<GetProfileImageBytesUseCase>(),
+        updateProfileUseCase: getIt<UpdateProfileUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => FarmSettingsBloc(
+        getFarmSettingsUseCase: getIt<GetFarmSettingsUseCase>(),
+        updateFarmSettingsUseCase: getIt<UpdateFarmSettingsUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => CowsListBloc(listCowsUseCase: getIt<ListCowsUseCase>()),
+    )
+    ..registerFactory(
+      () => CowCreateBloc(
+        createCowUseCase: getIt<CreateCowUseCase>(),
+        uploadCowImageUseCase: getIt<UploadCowImageUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => CowDetailBloc(
+        getCowUseCase: getIt<GetCowUseCase>(),
+        updateCowUseCase: getIt<UpdateCowUseCase>(),
+        uploadCowImageUseCase: getIt<UploadCowImageUseCase>(),
+        archiveCowUseCase: getIt<ArchiveCowUseCase>(),
+        listMilkProductionsUseCase: getIt<ListMilkProductionsUseCase>(),
+        addMilkProductionUseCase: getIt<AddMilkProductionUseCase>(),
+        updateMilkProductionUseCase: getIt<UpdateMilkProductionUseCase>(),
+        deleteMilkProductionUseCase: getIt<DeleteMilkProductionUseCase>(),
+        listCowFeedingsUseCase: getIt<ListCowFeedingsUseCase>(),
+        addCowFeedingUseCase: getIt<AddCowFeedingUseCase>(),
+        updateCowFeedingUseCase: getIt<UpdateCowFeedingUseCase>(),
+        deleteCowFeedingUseCase: getIt<DeleteCowFeedingUseCase>(),
+        getCowImageBytesUseCase: getIt<GetCowImageBytesUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => PoultryListBloc(
+        listPoultryGroupsUseCase: getIt<ListPoultryGroupsUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => PoultryCreateBloc(
+        createPoultryGroupUseCase: getIt<CreatePoultryGroupUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => PoultryDetailBloc(
+        getPoultryGroupUseCase: getIt<GetPoultryGroupUseCase>(),
+        updatePoultryGroupUseCase: getIt<UpdatePoultryGroupUseCase>(),
+        archivePoultryGroupUseCase: getIt<ArchivePoultryGroupUseCase>(),
+        listEggProductionsUseCase: getIt<ListEggProductionsUseCase>(),
+        addEggProductionUseCase: getIt<AddEggProductionUseCase>(),
+        updateEggProductionUseCase: getIt<UpdateEggProductionUseCase>(),
+        deleteEggProductionUseCase: getIt<DeleteEggProductionUseCase>(),
+        listPoultryFeedingsUseCase: getIt<ListPoultryFeedingsUseCase>(),
+        addPoultryFeedingUseCase: getIt<AddPoultryFeedingUseCase>(),
+        updatePoultryFeedingUseCase: getIt<UpdatePoultryFeedingUseCase>(),
+        deletePoultryFeedingUseCase: getIt<DeletePoultryFeedingUseCase>(),
+      ),
+    )
     ..registerSingleton(apiActivity)
     ..registerLazySingleton(() => LoadingCubit(apiActivity))
     ..registerLazySingleton(() => LocaleCubit())

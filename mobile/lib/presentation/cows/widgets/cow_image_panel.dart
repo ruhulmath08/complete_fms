@@ -1,10 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mobile/domain/use_cases/cow/get_cow_image_bytes_use_case.dart';
-import 'package:mobile/infrastructure/di/injection.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 
@@ -12,8 +10,9 @@ import 'package:mobile/l10n/app_localizations.dart';
 class CowImagePanel extends StatefulWidget {
   const CowImagePanel({
     super.key,
-    this.cowId,
-    this.hasRemoteImage = false,
+    this.remoteBytes,
+    this.loadingRemote = false,
+    this.remoteFailed = false,
     this.localPath,
     this.onLocalPathChanged,
     this.canPick = true,
@@ -22,8 +21,9 @@ class CowImagePanel extends StatefulWidget {
     this.semanticsLabel,
   });
 
-  final String? cowId;
-  final bool hasRemoteImage;
+  final Uint8List? remoteBytes;
+  final bool loadingRemote;
+  final bool remoteFailed;
   final String? localPath;
   final ValueChanged<String?>? onLocalPathChanged;
   final bool canPick;
@@ -36,67 +36,6 @@ class CowImagePanel extends StatefulWidget {
 }
 
 class _CowImagePanelState extends State<CowImagePanel> {
-  Uint8List? _remoteBytes;
-  bool _loadingRemote = false;
-  bool _remoteFailed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadRemote();
-  }
-
-  @override
-  void didUpdateWidget(covariant CowImagePanel oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.cowId != widget.cowId ||
-        oldWidget.hasRemoteImage != widget.hasRemoteImage) {
-      _loadRemote();
-    }
-  }
-
-  Future<void> _loadRemote() async {
-    final cowId = widget.cowId;
-    if (cowId == null || !widget.hasRemoteImage) {
-      setState(() {
-        _remoteBytes = null;
-        _remoteFailed = false;
-        _loadingRemote = false;
-      });
-      return;
-    }
-    setState(() {
-      _loadingRemote = true;
-      _remoteFailed = false;
-    });
-    try {
-      final result = await getIt<GetCowImageBytesUseCase>()(cowId);
-      if (!mounted) return;
-      result.when(
-        success: (bytes) {
-          setState(() {
-            _remoteBytes = Uint8List.fromList(bytes);
-            _loadingRemote = false;
-          });
-        },
-        failure: (_) {
-          setState(() {
-            _remoteBytes = null;
-            _remoteFailed = true;
-            _loadingRemote = false;
-          });
-        },
-      );
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _remoteBytes = null;
-        _remoteFailed = true;
-        _loadingRemote = false;
-      });
-    }
-  }
-
   Future<void> _pick() async {
     final l10n = AppLocalizations.of(context)!;
     try {
@@ -127,15 +66,15 @@ class _CowImagePanelState extends State<CowImagePanel> {
         width: width,
         fit: BoxFit.cover,
       );
-    } else if (_loadingRemote) {
+    } else if (widget.loadingRemote) {
       preview = SizedBox(
         height: height,
         width: width,
         child: const Center(child: CircularProgressIndicator()),
       );
-    } else if (_remoteBytes != null) {
+    } else if (widget.remoteBytes != null) {
       preview = Image.memory(
-        _remoteBytes!,
+        widget.remoteBytes!,
         height: height,
         width: width,
         fit: BoxFit.cover,
@@ -150,7 +89,7 @@ class _CowImagePanelState extends State<CowImagePanel> {
           alignment: Alignment.center,
           color: tokens.border.withValues(alpha: 0.35),
           child: Text(
-            _remoteFailed ? l10n.cowImageUnavailable : l10n.cowNoPhoto,
+            widget.remoteFailed ? l10n.cowImageUnavailable : l10n.cowNoPhoto,
             style: TextStyle(color: tokens.muted),
             textAlign: TextAlign.center,
           ),
