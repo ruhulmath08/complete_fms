@@ -2,9 +2,9 @@
 
 ## Overview
 
-- **Total stories**: 62
-- **Generated**: 62
-- **Last updated**: 2026-11-13T07:00:00Z
+- **Total stories**: 82
+- **Generated**: 82
+- **Last updated**: 2026-12-01T09:09:00Z
 
 ---
 
@@ -454,10 +454,153 @@
 
 ---
 
+
+### 006-refactor-app-architecture
+
+### 001-split-auth-use-cases.md ✅ GENERATED
+
+**Title**: Split remaining auth use cases
+**Unit**: `001-mobile-domain`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/001-mobile-domain/stories/001-split-auth-use-cases.md`
+
+### 002-split-cow-use-cases.md ✅ GENERATED
+
+**Title**: Split cow use cases
+**Unit**: `001-mobile-domain`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/001-mobile-domain/stories/002-split-cow-use-cases.md`
+
+### 003-split-poultry-use-cases.md ✅ GENERATED
+
+**Title**: Split poultry use cases
+**Unit**: `001-mobile-domain`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/001-mobile-domain/stories/003-split-poultry-use-cases.md`
+
+### 004-split-crop-use-cases.md ✅ GENERATED
+
+**Title**: Split crop use cases
+**Unit**: `001-mobile-domain`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/001-mobile-domain/stories/004-split-crop-use-cases.md`
+
+### 005-split-inventory-use-cases.md ✅ GENERATED
+
+**Title**: Split inventory use cases
+**Unit**: `001-mobile-domain`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/001-mobile-domain/stories/005-split-inventory-use-cases.md`
+
+### 006-split-ledger-and-dashboard-use-cases.md ✅ GENERATED
+
+**Title**: Split ledger and dashboard use cases
+**Unit**: `001-mobile-domain`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/001-mobile-domain/stories/006-split-ledger-and-dashboard-use-cases.md`
+
+### 007-keep-entity-files-single-type.md ✅ GENERATED
+
+**Title**: Keep entity files to one public type
+**Unit**: `001-mobile-domain`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/001-mobile-domain/stories/007-keep-entity-files-single-type.md`
+
+### 001-align-auth-cow-poultry-data.md ✅ GENERATED
+
+**Title**: Align auth, cow, and poultry data files
+**Unit**: `002-mobile-data`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/002-mobile-data/stories/001-align-auth-cow-poultry-data.md`
+
+### 002-align-crop-inventory-data.md ✅ GENERATED
+
+**Title**: Align crop and inventory data files
+**Unit**: `002-mobile-data`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/002-mobile-data/stories/002-align-crop-inventory-data.md`
+
+### 003-align-ledger-dashboard-data.md ✅ GENERATED
+
+**Title**: Align ledger and dashboard data files
+**Unit**: `002-mobile-data`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/002-mobile-data/stories/003-align-ledger-dashboard-data.md`
+
+### 004-limit-repository-and-mapper-edits.md ✅ GENERATED
+
+**Title**: Limit repository and mapper edits
+**Unit**: `002-mobile-data`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/002-mobile-data/stories/004-limit-repository-and-mapper-edits.md`
+
+### 001-auth-pages-bloc.md ✅ GENERATED
+
+**Title**: Auth pages use Blocs
+**Unit**: `003-mobile-presentation`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/003-mobile-presentation/stories/001-auth-pages-bloc.md`
+
+### 002-cow-pages-bloc.md ✅ GENERATED
+
+**Title**: Cow pages use Blocs
+**Unit**: `003-mobile-presentation`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/003-mobile-presentation/stories/002-cow-pages-bloc.md`
+
+### 003-poultry-pages-bloc.md ✅ GENERATED
+
+**Title**: Poultry pages use Blocs
+**Unit**: `003-mobile-presentation`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/003-mobile-presentation/stories/003-poultry-pages-bloc.md`
+
+### 004-crop-name-pages-bloc.md ✅ GENERATED
+
+**Title**: Crop-name pages use Blocs
+**Unit**: `003-mobile-presentation`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/003-mobile-presentation/stories/004-crop-name-pages-bloc.md`
+
+### 005-crop-cycle-pages-bloc.md ✅ GENERATED
+
+**Title**: Crop-cycle pages use Blocs
+**Unit**: `003-mobile-presentation`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/003-mobile-presentation/stories/005-crop-cycle-pages-bloc.md`
+
+### 006-inventory-pages-bloc.md ✅ GENERATED
+
+**Title**: Inventory pages use Blocs
+**Unit**: `003-mobile-presentation`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/003-mobile-presentation/stories/006-inventory-pages-bloc.md`
+
+### 007-ledger-pages-bloc.md ✅ GENERATED
+
+**Title**: Ledger pages use Blocs
+**Unit**: `003-mobile-presentation`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/003-mobile-presentation/stories/007-ledger-pages-bloc.md`
+
+### 008-dashboard-page-bloc.md ✅ GENERATED
+
+**Title**: Dashboard uses a Bloc
+**Unit**: `003-mobile-presentation`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/003-mobile-presentation/stories/008-dashboard-page-bloc.md`
+
+### 009-preserve-routes-copy-and-shell.md ✅ GENERATED
+
+**Title**: Preserve routes, copy, and shell
+**Unit**: `003-mobile-presentation`
+**Priority**: must
+**Path**: `memory-bank/intents/006-refactor-app-architecture/units/003-mobile-presentation/stories/009-preserve-routes-copy-and-shell.md`
+
 ## Stories by Status
 
 - **Planned**: 0
-- **Generated**: 62
+- **Generated**: 82
 - **In Progress**: 0
 - **Completed**: 0
 
@@ -494,3 +637,10 @@
 - `032-ops-calc-api` (ddd-construction-bolt): 001-api-crop-expense-harvest-update-delete, 002-api-fertilizer-stock-list, 003-api-ledger-range-series, 004-api-dashboard-aggregates
 - `033-ops-calc-web` (simple-construction-bolt): 001-web-crop-expense-harvest-actions, 002-web-fertilizer-stock-table, 003-web-ledger-range-graph, 004-web-dashboard-and-landing
 - `034-ops-calc-mobile` (simple-construction-bolt): 001-mobile-crop-expense-harvest-actions, 002-mobile-fertilizer-stock-table, 003-mobile-ledger-range-graph, 004-mobile-dashboard-and-landing
+
+- `035-mobile-domain` (simple-construction-bolt): 007-keep-entity-files-single-type, 001-split-auth-use-cases, 002-split-cow-use-cases, 003-split-poultry-use-cases
+- `036-mobile-domain` (simple-construction-bolt): 004-split-crop-use-cases, 005-split-inventory-use-cases, 006-split-ledger-and-dashboard-use-cases
+- `037-mobile-data` (simple-construction-bolt): 001-align-auth-cow-poultry-data, 002-align-crop-inventory-data, 003-align-ledger-dashboard-data, 004-limit-repository-and-mapper-edits
+- `038-mobile-presentation` (simple-construction-bolt): 001-auth-pages-bloc, 002-cow-pages-bloc, 003-poultry-pages-bloc
+- `039-mobile-presentation` (simple-construction-bolt): 004-crop-name-pages-bloc, 005-crop-cycle-pages-bloc, 006-inventory-pages-bloc
+- `040-mobile-presentation` (simple-construction-bolt): 007-ledger-pages-bloc, 008-dashboard-page-bloc, 009-preserve-routes-copy-and-shell
