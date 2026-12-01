@@ -2,11 +2,11 @@
 id: 004-limit-repository-and-mapper-edits
 unit: 002-mobile-data
 intent: 006-refactor-app-architecture
-status: draft
+status: complete
 priority: must
 created: '2026-12-01T09:09:00Z'
 assigned_bolt: 037-mobile-data
-implemented: false
+implemented: true
 ---
 
 # Story: 004-limit-repository-and-mapper-edits

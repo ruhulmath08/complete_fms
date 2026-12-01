@@ -3,7 +3,7 @@ id: 037-mobile-data
 unit: 002-mobile-data
 intent: 006-refactor-app-architecture
 type: simple-construction-bolt
-status: in-progress
+status: complete
 stories:
   - 001-align-auth-cow-poultry-data
   - 002-align-crop-inventory-data
@@ -11,15 +11,18 @@ stories:
   - 004-limit-repository-and-mapper-edits
 created: '2026-12-01T09:09:00Z'
 started: '2026-12-01T09:42:51Z'
-completed: null
-current_stage: test
+completed: '2026-12-01T09:46:02Z'
+current_stage: null
 stages_completed:
   - name: plan
-    completed: "2026-12-01T09:43:00Z"
+    completed: '2026-12-01T09:43:00Z'
     artifact: implementation-plan.md
   - name: implement
-    completed: "2026-12-01T09:44:00Z"
+    completed: '2026-12-01T09:44:00Z'
     artifact: implementation-walkthrough.md
+  - name: test
+    completed: '2026-12-01T09:46:00Z'
+    artifact: test-walkthrough.md
 requires_bolts:
   - 036-mobile-domain
 enables_bolts:
@@ -41,10 +44,10 @@ Confirm model and datasource shape for every in-scope domain, and limit reposito
 
 ## Stories Included
 
-- [ ] **001-align-auth-cow-poultry-data**: Align auth, cow, and poultry data files - Priority: Must
-- [ ] **002-align-crop-inventory-data**: Align crop and inventory data files - Priority: Must
-- [ ] **003-align-ledger-dashboard-data**: Align ledger and dashboard data files - Priority: Must
-- [ ] **004-limit-repository-and-mapper-edits**: Limit repository and mapper edits - Priority: Must
+- [x] **001-align-auth-cow-poultry-data**: Align auth, cow, and poultry data files - Priority: Must
+- [x] **002-align-crop-inventory-data**: Align crop and inventory data files - Priority: Must
+- [x] **003-align-ledger-dashboard-data**: Align ledger and dashboard data files - Priority: Must
+- [x] **004-limit-repository-and-mapper-edits**: Limit repository and mapper edits - Priority: Must
 
 ## Bolt Type
 
@@ -55,7 +58,7 @@ Confirm model and datasource shape for every in-scope domain, and limit reposito
 
 - [x] **1. Plan**: Pending → `implementation-plan.md`
 - [x] **2. Implement**: Pending → `implementation-walkthrough.md`
-- [ ] **3. Test**: Pending → `test-walkthrough.md`
+- [x] **3. Test**: Pending → `test-walkthrough.md`
 
 ## Dependencies
 
