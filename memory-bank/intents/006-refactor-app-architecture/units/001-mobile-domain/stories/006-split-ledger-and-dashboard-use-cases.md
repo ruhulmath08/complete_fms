@@ -2,11 +2,11 @@
 id: 006-split-ledger-and-dashboard-use-cases
 unit: 001-mobile-domain
 intent: 006-refactor-app-architecture
-status: draft
+status: complete
 priority: must
 created: '2026-12-01T09:09:00Z'
 assigned_bolt: 036-mobile-domain
-implemented: false
+implemented: true
 ---
 
 # Story: 006-split-ledger-and-dashboard-use-cases

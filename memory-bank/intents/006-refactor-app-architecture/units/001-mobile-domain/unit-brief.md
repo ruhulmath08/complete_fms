@@ -4,7 +4,7 @@ intent: 006-refactor-app-architecture
 unit_type: mobile
 default_bolt_type: simple-construction-bolt
 phase: inception
-status: draft
+status: complete
 created: '2026-12-01T09:09:00Z'
 updated: '2026-12-01T09:09:00Z'
 ---
