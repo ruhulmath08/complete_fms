@@ -2,11 +2,11 @@
 id: 004-crop-name-pages-bloc
 unit: 003-mobile-presentation
 intent: 006-refactor-app-architecture
-status: draft
+status: complete
 priority: must
 created: '2026-12-01T09:09:00Z'
 assigned_bolt: 039-mobile-presentation
-implemented: false
+implemented: true
 ---
 
 # Story: 004-crop-name-pages-bloc
