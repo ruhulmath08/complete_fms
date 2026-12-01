@@ -3,7 +3,7 @@ id: 035-mobile-domain
 unit: 001-mobile-domain
 intent: 006-refactor-app-architecture
 type: simple-construction-bolt
-status: in-progress
+status: complete
 stories:
   - 007-keep-entity-files-single-type
   - 001-split-auth-use-cases
@@ -11,15 +11,18 @@ stories:
   - 003-split-poultry-use-cases
 created: '2026-12-01T09:09:00Z'
 started: '2026-12-01T09:19:00Z'
-completed: null
-current_stage: test
+completed: '2026-12-01T09:31:06Z'
+current_stage: null
 stages_completed:
   - name: plan
-    completed: "2026-12-01T09:21:00Z"
+    completed: '2026-12-01T09:21:00Z'
     artifact: implementation-plan.md
   - name: implement
-    completed: "2026-12-01T09:29:00Z"
+    completed: '2026-12-01T09:29:00Z'
     artifact: implementation-walkthrough.md
+  - name: test
+    completed: '2026-12-01T09:32:00Z'
+    artifact: test-walkthrough.md
 requires_bolts: []
 enables_bolts:
   - 036-mobile-domain
@@ -40,10 +43,10 @@ Split auth, cow, and poultry use cases onto Result-returning files, and confirm 
 
 ## Stories Included
 
-- [ ] **007-keep-entity-files-single-type**: Keep entity files to one public type - Priority: Must
-- [ ] **001-split-auth-use-cases**: Split remaining auth use cases - Priority: Must
-- [ ] **002-split-cow-use-cases**: Split cow use cases - Priority: Must
-- [ ] **003-split-poultry-use-cases**: Split poultry use cases - Priority: Must
+- [x] **007-keep-entity-files-single-type**: Keep entity files to one public type - Priority: Must
+- [x] **001-split-auth-use-cases**: Split remaining auth use cases - Priority: Must
+- [x] **002-split-cow-use-cases**: Split cow use cases - Priority: Must
+- [x] **003-split-poultry-use-cases**: Split poultry use cases - Priority: Must
 
 ## Bolt Type
 
@@ -54,7 +57,7 @@ Split auth, cow, and poultry use cases onto Result-returning files, and confirm 
 
 - [x] **1. Plan**: Pending → `implementation-plan.md`
 - [x] **2. Implement**: Pending → `implementation-walkthrough.md`
-- [ ] **3. Test**: Pending → `test-walkthrough.md`
+- [x] **3. Test**: Pending → `test-walkthrough.md`
 
 ## Dependencies
 
