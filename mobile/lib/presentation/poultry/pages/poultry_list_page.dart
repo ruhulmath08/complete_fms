@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/poultry/poultry_usecases.dart';
+import 'package:mobile/domain/use_cases/poultry/list_poultry_groups_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
@@ -35,22 +34,24 @@ class _PoultryListPageState extends State<PoultryListPage> {
       _loading = true;
       _error = null;
     });
-    try {
-      final page = await getIt<ListPoultryGroups>()(
-        includeArchived: _includeArchived,
-      );
-      if (!mounted) return;
-      setState(() {
-        _groups = page.items;
-        _loading = false;
-      });
-    } on Failure catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
-    }
+    final result = await getIt<ListPoultryGroupsUseCase>()(
+      includeArchived: _includeArchived,
+    );
+    if (!mounted) return;
+    result.when(
+      success: (page) {
+        setState(() {
+          _groups = page.items;
+          _loading = false;
+        });
+      },
+      failure: (failure) {
+        setState(() {
+          _error = failure.message;
+          _loading = false;
+        });
+      },
+    );
   }
 
   @override

@@ -33,16 +33,47 @@ import 'package:mobile/domain/repositories/dashboard/dashboard_repository.dart';
 import 'package:mobile/domain/repositories/inventory/inventory_repository.dart';
 import 'package:mobile/domain/repositories/ledger/ledger_repository.dart';
 import 'package:mobile/domain/repositories/poultry/poultry_repository.dart';
-import 'package:mobile/domain/use_cases/auth/auth_usecases.dart';
+import 'package:mobile/domain/use_cases/auth/get_farm_settings_use_case.dart';
+import 'package:mobile/domain/use_cases/auth/get_profile_image_bytes_use_case.dart';
+import 'package:mobile/domain/use_cases/auth/get_profile_use_case.dart';
 import 'package:mobile/domain/use_cases/auth/sign_in/is_sign_in_use_case.dart';
 import 'package:mobile/domain/use_cases/auth/sign_in/sign_in_use_case.dart';
 import 'package:mobile/domain/use_cases/auth/sign_in/sign_out_use_case.dart';
-import 'package:mobile/domain/use_cases/cow/cows_usecases.dart';
+import 'package:mobile/domain/use_cases/auth/sign_up_use_case.dart';
+import 'package:mobile/domain/use_cases/auth/update_farm_settings_use_case.dart';
+import 'package:mobile/domain/use_cases/auth/update_profile_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/add_cow_feeding_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/add_milk_production_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/archive_cow_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/create_cow_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/delete_cow_feeding_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/delete_milk_production_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/get_cow_image_bytes_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/get_cow_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/list_cow_feedings_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/list_cows_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/list_milk_productions_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/update_cow_feeding_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/update_cow_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/update_milk_production_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/upload_cow_image_use_case.dart';
 import 'package:mobile/domain/use_cases/crop/crops_usecases.dart';
 import 'package:mobile/domain/use_cases/dashboard/dashboard_usecases.dart';
 import 'package:mobile/domain/use_cases/inventory/inventory_usecases.dart';
 import 'package:mobile/domain/use_cases/ledger/ledger_usecases.dart';
-import 'package:mobile/domain/use_cases/poultry/poultry_usecases.dart';
+import 'package:mobile/domain/use_cases/poultry/add_egg_production_use_case.dart';
+import 'package:mobile/domain/use_cases/poultry/add_poultry_feeding_use_case.dart';
+import 'package:mobile/domain/use_cases/poultry/archive_poultry_group_use_case.dart';
+import 'package:mobile/domain/use_cases/poultry/create_poultry_group_use_case.dart';
+import 'package:mobile/domain/use_cases/poultry/delete_egg_production_use_case.dart';
+import 'package:mobile/domain/use_cases/poultry/delete_poultry_feeding_use_case.dart';
+import 'package:mobile/domain/use_cases/poultry/get_poultry_group_use_case.dart';
+import 'package:mobile/domain/use_cases/poultry/list_egg_productions_use_case.dart';
+import 'package:mobile/domain/use_cases/poultry/list_poultry_feedings_use_case.dart';
+import 'package:mobile/domain/use_cases/poultry/list_poultry_groups_use_case.dart';
+import 'package:mobile/domain/use_cases/poultry/update_egg_production_use_case.dart';
+import 'package:mobile/domain/use_cases/poultry/update_poultry_feeding_use_case.dart';
+import 'package:mobile/domain/use_cases/poultry/update_poultry_group_use_case.dart';
 import 'package:mobile/presentation/auth/sign_in/bloc/sign_in_bloc.dart';
 import 'package:mobile/presentation/loading/loading_cubit.dart';
 import 'package:mobile/presentation/locale/locale_cubit.dart';
@@ -99,42 +130,81 @@ void configureDependencies({bool reset = false}) {
     ..registerSingleton<InventoryRepository>(inventoryRepo)
     ..registerSingleton<LedgerRepository>(ledgerRepo)
     ..registerSingleton<DashboardRepository>(dashboardRepo)
-    ..registerLazySingleton(() => SignUp(authRepo))
+    ..registerLazySingleton(() => SignUpUseCase(repository: authRepo))
     ..registerLazySingleton(() => SignInUseCase(repository: authRepo))
     ..registerLazySingleton(() => SignOutUseCase(authRepository: authRepo))
-    ..registerLazySingleton(() => GetProfile(authRepo))
-    ..registerLazySingleton(() => UpdateProfile(authRepo))
-    ..registerLazySingleton(() => GetFarmSettings(authRepo))
-    ..registerLazySingleton(() => UpdateFarmSettings(authRepo))
+    ..registerLazySingleton(() => GetProfileUseCase(repository: authRepo))
+    ..registerLazySingleton(() => UpdateProfileUseCase(repository: authRepo))
+    ..registerLazySingleton(() => GetFarmSettingsUseCase(repository: authRepo))
+    ..registerLazySingleton(
+      () => UpdateFarmSettingsUseCase(repository: authRepo),
+    )
+    ..registerLazySingleton(
+      () => GetProfileImageBytesUseCase(repository: authRepo),
+    )
     ..registerLazySingleton(() => IsSignedInUseCase(repository: authRepo))
-    ..registerLazySingleton(() => ListCows(cowsRepo))
-    ..registerLazySingleton(() => GetCow(cowsRepo))
-    ..registerLazySingleton(() => CreateCow(cowsRepo))
-    ..registerLazySingleton(() => UpdateCow(cowsRepo))
-    ..registerLazySingleton(() => ArchiveCow(cowsRepo))
-    ..registerLazySingleton(() => UploadCowImage(cowsRepo))
-    ..registerLazySingleton(() => GetCowImageBytes(cowsRepo))
-    ..registerLazySingleton(() => ListMilkProductions(cowsRepo))
-    ..registerLazySingleton(() => AddMilkProduction(cowsRepo))
-    ..registerLazySingleton(() => UpdateMilkProduction(cowsRepo))
-    ..registerLazySingleton(() => DeleteMilkProduction(cowsRepo))
-    ..registerLazySingleton(() => ListCowFeedings(cowsRepo))
-    ..registerLazySingleton(() => AddCowFeeding(cowsRepo))
-    ..registerLazySingleton(() => UpdateCowFeeding(cowsRepo))
-    ..registerLazySingleton(() => DeleteCowFeeding(cowsRepo))
-    ..registerLazySingleton(() => ListPoultryGroups(poultryRepo))
-    ..registerLazySingleton(() => GetPoultryGroup(poultryRepo))
-    ..registerLazySingleton(() => CreatePoultryGroup(poultryRepo))
-    ..registerLazySingleton(() => UpdatePoultryGroup(poultryRepo))
-    ..registerLazySingleton(() => ArchivePoultryGroup(poultryRepo))
-    ..registerLazySingleton(() => ListEggProductions(poultryRepo))
-    ..registerLazySingleton(() => AddEggProduction(poultryRepo))
-    ..registerLazySingleton(() => UpdateEggProduction(poultryRepo))
-    ..registerLazySingleton(() => DeleteEggProduction(poultryRepo))
-    ..registerLazySingleton(() => ListPoultryFeedings(poultryRepo))
-    ..registerLazySingleton(() => AddPoultryFeeding(poultryRepo))
-    ..registerLazySingleton(() => UpdatePoultryFeeding(poultryRepo))
-    ..registerLazySingleton(() => DeletePoultryFeeding(poultryRepo))
+    ..registerLazySingleton(() => ListCowsUseCase(repository: cowsRepo))
+    ..registerLazySingleton(() => GetCowUseCase(repository: cowsRepo))
+    ..registerLazySingleton(() => CreateCowUseCase(repository: cowsRepo))
+    ..registerLazySingleton(() => UpdateCowUseCase(repository: cowsRepo))
+    ..registerLazySingleton(() => ArchiveCowUseCase(repository: cowsRepo))
+    ..registerLazySingleton(() => UploadCowImageUseCase(repository: cowsRepo))
+    ..registerLazySingleton(() => GetCowImageBytesUseCase(repository: cowsRepo))
+    ..registerLazySingleton(
+      () => ListMilkProductionsUseCase(repository: cowsRepo),
+    )
+    ..registerLazySingleton(
+      () => AddMilkProductionUseCase(repository: cowsRepo),
+    )
+    ..registerLazySingleton(
+      () => UpdateMilkProductionUseCase(repository: cowsRepo),
+    )
+    ..registerLazySingleton(
+      () => DeleteMilkProductionUseCase(repository: cowsRepo),
+    )
+    ..registerLazySingleton(() => ListCowFeedingsUseCase(repository: cowsRepo))
+    ..registerLazySingleton(() => AddCowFeedingUseCase(repository: cowsRepo))
+    ..registerLazySingleton(() => UpdateCowFeedingUseCase(repository: cowsRepo))
+    ..registerLazySingleton(() => DeleteCowFeedingUseCase(repository: cowsRepo))
+    ..registerLazySingleton(
+      () => ListPoultryGroupsUseCase(repository: poultryRepo),
+    )
+    ..registerLazySingleton(
+      () => GetPoultryGroupUseCase(repository: poultryRepo),
+    )
+    ..registerLazySingleton(
+      () => CreatePoultryGroupUseCase(repository: poultryRepo),
+    )
+    ..registerLazySingleton(
+      () => UpdatePoultryGroupUseCase(repository: poultryRepo),
+    )
+    ..registerLazySingleton(
+      () => ArchivePoultryGroupUseCase(repository: poultryRepo),
+    )
+    ..registerLazySingleton(
+      () => ListEggProductionsUseCase(repository: poultryRepo),
+    )
+    ..registerLazySingleton(
+      () => AddEggProductionUseCase(repository: poultryRepo),
+    )
+    ..registerLazySingleton(
+      () => UpdateEggProductionUseCase(repository: poultryRepo),
+    )
+    ..registerLazySingleton(
+      () => DeleteEggProductionUseCase(repository: poultryRepo),
+    )
+    ..registerLazySingleton(
+      () => ListPoultryFeedingsUseCase(repository: poultryRepo),
+    )
+    ..registerLazySingleton(
+      () => AddPoultryFeedingUseCase(repository: poultryRepo),
+    )
+    ..registerLazySingleton(
+      () => UpdatePoultryFeedingUseCase(repository: poultryRepo),
+    )
+    ..registerLazySingleton(
+      () => DeletePoultryFeedingUseCase(repository: poultryRepo),
+    )
     ..registerLazySingleton(() => ListCropNames(cropsRepo))
     ..registerLazySingleton(() => GetCropName(cropsRepo))
     ..registerLazySingleton(() => CreateCropName(cropsRepo))

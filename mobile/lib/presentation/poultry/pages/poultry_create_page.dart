@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/poultry/poultry_usecases.dart';
+import 'package:mobile/domain/use_cases/poultry/create_poultry_group_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/l10n/app_localizations.dart';
@@ -46,26 +45,24 @@ class _PoultryCreatePageState extends State<PoultryCreatePage> {
       _saving = true;
       _error = null;
     });
-    try {
-      final group = await getIt<CreatePoultryGroup>()(
-        buildPoultryGroupWriteParams(
-          name: _name,
-          birdCount: _birdCount,
-          dateAcquired: _dateAcquired,
-          purchaseDate: _purchaseDate,
-          purchasePrice: _purchasePrice,
-          notes: _notes,
-          poultryType: _poultryType,
-          acquiredBy: _acquiredBy,
-        ),
-      );
-      if (!mounted) return;
-      context.go(AppRoutes.poultryGroup(group.id));
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final created = await getIt<CreatePoultryGroupUseCase>()(
+      buildPoultryGroupWriteParams(
+        name: _name,
+        birdCount: _birdCount,
+        dateAcquired: _dateAcquired,
+        purchaseDate: _purchaseDate,
+        purchasePrice: _purchasePrice,
+        notes: _notes,
+        poultryType: _poultryType,
+        acquiredBy: _acquiredBy,
+      ),
+    );
+    if (!mounted) return;
+    created.when(
+      success: (group) => context.go(AppRoutes.poultryGroup(group.id)),
+      failure: (failure) => setState(() => _error = failure.message),
+    );
+    if (mounted) setState(() => _saving = false);
   }
 
   @override

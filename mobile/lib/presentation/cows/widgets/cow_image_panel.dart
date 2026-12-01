@@ -3,8 +3,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/cow/cows_usecases.dart';
+import 'package:mobile/domain/use_cases/cow/get_cow_image_bytes_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
 import 'package:mobile/l10n/app_localizations.dart';
@@ -71,19 +70,23 @@ class _CowImagePanelState extends State<CowImagePanel> {
       _remoteFailed = false;
     });
     try {
-      final bytes = await getIt<GetCowImageBytes>()(cowId);
+      final result = await getIt<GetCowImageBytesUseCase>()(cowId);
       if (!mounted) return;
-      setState(() {
-        _remoteBytes = Uint8List.fromList(bytes);
-        _loadingRemote = false;
-      });
-    } on Failure {
-      if (!mounted) return;
-      setState(() {
-        _remoteBytes = null;
-        _remoteFailed = true;
-        _loadingRemote = false;
-      });
+      result.when(
+        success: (bytes) {
+          setState(() {
+            _remoteBytes = Uint8List.fromList(bytes);
+            _loadingRemote = false;
+          });
+        },
+        failure: (_) {
+          setState(() {
+            _remoteBytes = null;
+            _remoteFailed = true;
+            _loadingRemote = false;
+          });
+        },
+      );
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -101,9 +104,8 @@ class _CowImagePanelState extends State<CowImagePanel> {
       widget.onLocalPathChanged?.call(file?.path);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.imagePickFailed)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.imagePickFailed)));
     }
   }
 
@@ -161,18 +163,11 @@ class _CowImagePanelState extends State<CowImagePanel> {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(tokens.radiusMd),
-          child: Semantics(
-            label: label,
-            image: true,
-            child: preview,
-          ),
+          child: Semantics(label: label, image: true, child: preview),
         ),
         if (widget.canPick) ...[
           SizedBox(height: tokens.space2),
-          OutlinedButton(
-            onPressed: _pick,
-            child: Text(l10n.pickCowImage),
-          ),
+          OutlinedButton(onPressed: _pick, child: Text(l10n.pickCowImage)),
         ],
       ],
     );

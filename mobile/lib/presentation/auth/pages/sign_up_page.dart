@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'package:mobile/domain/use_cases/auth/auth_usecases.dart';
+import 'package:mobile/domain/use_cases/auth/sign_up_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/l10n/app_localizations.dart';
@@ -57,7 +57,7 @@ class _SignUpPageState extends State<SignUpPage> {
       _busy = true;
       _error = null;
     });
-    final result = await getIt<SignUp>()(
+    final result = await getIt<SignUpUseCase>()(
       SignUpParamsEntity(
         fullName: _fullName.text.trim(),
         email: _email.text.trim(),

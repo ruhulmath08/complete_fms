@@ -3,17 +3,23 @@ id: 035-mobile-domain
 unit: 001-mobile-domain
 intent: 006-refactor-app-architecture
 type: simple-construction-bolt
-status: planned
+status: in-progress
 stories:
   - 007-keep-entity-files-single-type
   - 001-split-auth-use-cases
   - 002-split-cow-use-cases
   - 003-split-poultry-use-cases
 created: '2026-12-01T09:09:00Z'
-started: null
+started: '2026-12-01T09:19:00Z'
 completed: null
-current_stage: null
-stages_completed: []
+current_stage: test
+stages_completed:
+  - name: plan
+    completed: "2026-12-01T09:21:00Z"
+    artifact: implementation-plan.md
+  - name: implement
+    completed: "2026-12-01T09:29:00Z"
+    artifact: implementation-walkthrough.md
 requires_bolts: []
 enables_bolts:
   - 036-mobile-domain
@@ -46,8 +52,8 @@ Split auth, cow, and poultry use cases onto Result-returning files, and confirm 
 
 ## Stages
 
-- [ ] **1. Plan**: Pending → `implementation-plan.md`
-- [ ] **2. Implement**: Pending → `implementation-walkthrough.md`
+- [x] **1. Plan**: Pending → `implementation-plan.md`
+- [x] **2. Implement**: Pending → `implementation-walkthrough.md`
 - [ ] **3. Test**: Pending → `test-walkthrough.md`
 
 ## Dependencies

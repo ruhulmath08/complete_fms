@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/domain/use_cases/auth/auth_usecases.dart';
+import 'package:mobile/domain/use_cases/auth/get_farm_settings_use_case.dart';
+import 'package:mobile/domain/use_cases/auth/update_farm_settings_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/presentation/shared/widgets/async_state_views.dart';
-
-
 
 class FarmSettingsPage extends StatefulWidget {
   const FarmSettingsPage({super.key});
@@ -27,7 +26,7 @@ class _FarmSettingsPageState extends State<FarmSettingsPage> {
   }
 
   Future<void> _load() async {
-    final result = await getIt<GetFarmSettings>()();
+    final result = await getIt<GetFarmSettingsUseCase>()();
     if (!mounted) return;
     result.when(
       success: (settings) {
@@ -51,7 +50,9 @@ class _FarmSettingsPageState extends State<FarmSettingsPage> {
       _error = null;
       _saved = false;
     });
-    final result = await getIt<UpdateFarmSettings>()(_currency.text.trim());
+    final result = await getIt<UpdateFarmSettingsUseCase>()(
+      _currency.text.trim(),
+    );
     if (!mounted) return;
     result.when(
       success: (updated) {
@@ -80,16 +81,25 @@ class _FarmSettingsPageState extends State<FarmSettingsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.farmSettings, style: Theme.of(context).textTheme.headlineSmall),
+          Text(
+            l10n.farmSettings,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
           if (_error != null)
-            Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           if (_saved) Text(l10n.saved),
           TextField(
             controller: _currency,
             decoration: InputDecoration(labelText: l10n.currencyCode),
           ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
+          FilledButton(
+            onPressed: _saving ? null : _save,
+            child: Text(l10n.save),
+          ),
         ],
       ),
     );

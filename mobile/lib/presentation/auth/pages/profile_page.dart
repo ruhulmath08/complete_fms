@@ -3,8 +3,9 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile/domain/entities/auth/owner_profile_entity.dart';
-import 'package:mobile/domain/repositories/auth/auth_repository.dart';
-import 'package:mobile/domain/use_cases/auth/auth_usecases.dart';
+import 'package:mobile/domain/use_cases/auth/get_profile_image_bytes_use_case.dart';
+import 'package:mobile/domain/use_cases/auth/get_profile_use_case.dart';
+import 'package:mobile/domain/use_cases/auth/update_profile_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/presentation/auth/widgets/profile_image_preview.dart';
@@ -41,13 +42,12 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _load() async {
-    final profileResult = await getIt<GetProfile>()();
+    final profileResult = await getIt<GetProfileUseCase>()();
     if (!mounted) return;
 
     await profileResult.when(
       success: (profile) async {
-        final bytesResult =
-            await getIt<AuthRepository>().getProfileImageBytes();
+        final bytesResult = await getIt<GetProfileImageBytesUseCase>()();
         if (!mounted) return;
         bytesResult.when(
           success: (bytes) {
@@ -86,7 +86,7 @@ class _ProfilePageState extends State<ProfilePage> {
       _error = null;
       _saved = false;
     });
-    final updatedResult = await getIt<UpdateProfile>()(
+    final updatedResult = await getIt<UpdateProfileUseCase>()(
       fullName: _fullName.text.trim(),
       email: _email.text.trim(),
       phone: _phone.text.trim(),
@@ -99,7 +99,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
     await updatedResult.when(
       success: (updated) async {
-        final bytesResult = await getIt<AuthRepository>().getProfileImageBytes();
+        final bytesResult = await getIt<GetProfileImageBytesUseCase>()();
         if (!mounted) return;
         bytesResult.when(
           success: (bytes) {
@@ -138,23 +138,46 @@ class _ProfilePageState extends State<ProfilePage> {
       children: [
         Text(l10n.profile, style: Theme.of(context).textTheme.headlineSmall),
         if (_error != null)
-          Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          Text(
+            _error!,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
         if (_saved) Text(l10n.saved),
         ProfileImagePreview(localPath: _imagePath, bytes: _imageBytes),
         FormFieldColumn(
           children: [
-            TextField(controller: _fullName, decoration: InputDecoration(labelText: l10n.fullName)),
-            TextField(controller: _email, decoration: InputDecoration(labelText: l10n.email)),
-            TextField(controller: _phone, decoration: InputDecoration(labelText: l10n.phone)),
-            TextField(controller: _address, decoration: InputDecoration(labelText: l10n.address)),
-            TextField(controller: _latitude, decoration: InputDecoration(labelText: l10n.latitude)),
-            TextField(controller: _longitude, decoration: InputDecoration(labelText: l10n.longitude)),
+            TextField(
+              controller: _fullName,
+              decoration: InputDecoration(labelText: l10n.fullName),
+            ),
+            TextField(
+              controller: _email,
+              decoration: InputDecoration(labelText: l10n.email),
+            ),
+            TextField(
+              controller: _phone,
+              decoration: InputDecoration(labelText: l10n.phone),
+            ),
+            TextField(
+              controller: _address,
+              decoration: InputDecoration(labelText: l10n.address),
+            ),
+            TextField(
+              controller: _latitude,
+              decoration: InputDecoration(labelText: l10n.latitude),
+            ),
+            TextField(
+              controller: _longitude,
+              decoration: InputDecoration(labelText: l10n.longitude),
+            ),
           ],
         ),
         const SizedBox(height: FormFieldColumn.gap),
         OutlinedButton(
           onPressed: () async {
-            final file = await ImagePicker().pickImage(source: ImageSource.gallery);
+            final file = await ImagePicker().pickImage(
+              source: ImageSource.gallery,
+            );
             if (file != null) setState(() => _imagePath = file.path);
           },
           child: Text(l10n.pickImage),
@@ -162,7 +185,10 @@ class _ProfilePageState extends State<ProfilePage> {
         const SizedBox(height: 12),
         FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
         if (_profile != null)
-          Text('${_profile!.email} · ${_profile!.updatedAt}', style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            '${_profile!.email} · ${_profile!.updatedAt}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
       ],
     );
   }

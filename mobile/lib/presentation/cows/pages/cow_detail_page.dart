@@ -1,6 +1,17 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/cow/cows_usecases.dart';
+import 'package:mobile/domain/result.dart';
+import 'package:mobile/domain/use_cases/cow/add_cow_feeding_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/add_milk_production_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/archive_cow_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/delete_cow_feeding_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/delete_milk_production_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/get_cow_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/list_cow_feedings_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/list_milk_productions_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/update_cow_feeding_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/update_cow_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/update_milk_production_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/upload_cow_image_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
 import 'package:mobile/l10n/app_localizations.dart';
@@ -188,14 +199,26 @@ class _CowDetailPageState extends State<CowDetailPage> {
     });
   }
 
+  Future<T?> _take<T>(Result<T> result) {
+    return result.when(
+      success: (value) async => value,
+      failure: (failure) async {
+        if (mounted) setState(() => _error = failure.message);
+        return null;
+      },
+    );
+  }
+
   Future<void> _loadMilk() async {
     if (_cow != null && !_cow!.milkEligible) return;
-    final page = await getIt<ListMilkProductions>()(
-      widget.cowId,
-      limit: _pageSize,
-      offset: _milkOffset,
+    final page = await _take(
+      await getIt<ListMilkProductionsUseCase>()(
+        widget.cowId,
+        limit: _pageSize,
+        offset: _milkOffset,
+      ),
     );
-    if (!mounted) return;
+    if (page == null || !mounted) return;
     setState(() {
       _milk = page.items;
       _milkTotal = page.total;
@@ -203,12 +226,14 @@ class _CowDetailPageState extends State<CowDetailPage> {
   }
 
   Future<void> _loadFeedings() async {
-    final page = await getIt<ListCowFeedings>()(
-      widget.cowId,
-      limit: _pageSize,
-      offset: _feedingOffset,
+    final page = await _take(
+      await getIt<ListCowFeedingsUseCase>()(
+        widget.cowId,
+        limit: _pageSize,
+        offset: _feedingOffset,
+      ),
     );
-    if (!mounted) return;
+    if (page == null || !mounted) return;
     setState(() {
       _feedings = page.items;
       _feedingTotal = page.total;
@@ -220,23 +245,19 @@ class _CowDetailPageState extends State<CowDetailPage> {
       _loading = true;
       _error = null;
     });
-    try {
-      final cow = await getIt<GetCow>()(widget.cowId);
-      if (!mounted) return;
-      _hydrateForm(cow);
-      setState(() {
-        _cow = cow;
-        _loading = false;
-        _imagePath = null;
-      });
-      await Future.wait([_loadMilk(), _loadFeedings()]);
-    } on Failure catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
+    final cow = await _take(await getIt<GetCowUseCase>()(widget.cowId));
+    if (!mounted) return;
+    if (cow == null) {
+      setState(() => _loading = false);
+      return;
     }
+    _hydrateForm(cow);
+    setState(() {
+      _cow = cow;
+      _loading = false;
+      _imagePath = null;
+    });
+    await Future.wait([_loadMilk(), _loadFeedings()]);
   }
 
   Future<void> _save() async {
@@ -264,24 +285,24 @@ class _CowDetailPageState extends State<CowDetailPage> {
       _saving = true;
       _error = null;
     });
-    try {
-      var cow = await getIt<UpdateCow>()(widget.cowId, params);
-      final imagePath = _imagePath;
-      if (imagePath != null) {
-        cow = await getIt<UploadCowImage>()(widget.cowId, imagePath);
-      }
-      if (!mounted) return;
+    var cow = await _take(
+      await getIt<UpdateCowUseCase>()(widget.cowId, params),
+    );
+    final imagePath = _imagePath;
+    if (cow != null && imagePath != null) {
+      cow = await _take(
+        await getIt<UploadCowImageUseCase>()(widget.cowId, imagePath),
+      );
+    }
+    if (cow != null && mounted) {
       setState(() {
         _cow = cow;
         _editing = false;
         _imagePath = null;
       });
       await _load();
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
     }
+    if (mounted) setState(() => _saving = false);
   }
 
   Future<void> _archive() async {
@@ -304,46 +325,44 @@ class _CowDetailPageState extends State<CowDetailPage> {
       ),
     );
     if (ok != true) return;
-    try {
-      await getIt<ArchiveCow>()(widget.cowId);
-      await _load();
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    }
+    final archived = await _take(
+      await getIt<ArchiveCowUseCase>()(widget.cowId),
+    );
+    if (archived == null) return;
+    await _load();
   }
 
   Future<void> _saveMilk() async {
     setState(() => _error = null);
     final note = _milkNote.text.trim();
-    try {
-      if (_editingMilkId != null) {
-        await getIt<UpdateMilkProduction>()(
-          cowId: widget.cowId,
-          milkId: _editingMilkId!,
-          producedAt: _milkProducedAt.text.trim(),
-          quantity: _milkQty.text.trim(),
-          unit: _milkUnit.text.trim(),
-          pricePerUnit: _milkPrice.text.trim(),
-          note: note.isEmpty ? null : note,
-        );
-      } else {
-        await getIt<AddMilkProduction>()(
-          cowId: widget.cowId,
-          producedAt: _milkProducedAt.text.trim(),
-          quantity: _milkQty.text.trim(),
-          unit: _milkUnit.text.trim(),
-          pricePerUnit: _milkPrice.text.trim(),
-          note: note.isEmpty ? null : note,
-        );
-      }
-      setState(() {
-        _milkOffset = 0;
-        _resetMilkForm();
-      });
-      await _loadMilk();
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    }
+    final saved = _editingMilkId != null
+        ? await _take(
+            await getIt<UpdateMilkProductionUseCase>()(
+              cowId: widget.cowId,
+              milkId: _editingMilkId!,
+              producedAt: _milkProducedAt.text.trim(),
+              quantity: _milkQty.text.trim(),
+              unit: _milkUnit.text.trim(),
+              pricePerUnit: _milkPrice.text.trim(),
+              note: note.isEmpty ? null : note,
+            ),
+          )
+        : await _take(
+            await getIt<AddMilkProductionUseCase>()(
+              cowId: widget.cowId,
+              producedAt: _milkProducedAt.text.trim(),
+              quantity: _milkQty.text.trim(),
+              unit: _milkUnit.text.trim(),
+              pricePerUnit: _milkPrice.text.trim(),
+              note: note.isEmpty ? null : note,
+            ),
+          );
+    if (saved == null) return;
+    setState(() {
+      _milkOffset = 0;
+      _resetMilkForm();
+    });
+    await _loadMilk();
   }
 
   Future<void> _deleteMilk(MilkProductionEntity row) async {
@@ -365,49 +384,47 @@ class _CowDetailPageState extends State<CowDetailPage> {
       ),
     );
     if (ok != true) return;
-    try {
-      await getIt<DeleteMilkProduction>()(widget.cowId, row.id);
-      if (_editingMilkId == row.id) _resetMilkForm();
-      await _loadMilk();
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    }
+    final deleted = await _take(
+      await getIt<DeleteMilkProductionUseCase>()(widget.cowId, row.id),
+    );
+    if (deleted == null) return;
+    if (_editingMilkId == row.id) _resetMilkForm();
+    await _loadMilk();
   }
 
   Future<void> _saveFeeding() async {
     setState(() => _error = null);
     final note = _feedNote.text.trim();
-    try {
-      if (_editingFeedingId != null) {
-        await getIt<UpdateCowFeeding>()(
-          cowId: widget.cowId,
-          feedingId: _editingFeedingId!,
-          fedAt: _feedFedAt.text.trim(),
-          feedName: _feedName.text.trim(),
-          quantity: _feedQty.text.trim(),
-          unit: _feedUnit.text.trim(),
-          unitCost: _feedUnitCost.text.trim(),
-          note: note.isEmpty ? null : note,
-        );
-      } else {
-        await getIt<AddCowFeeding>()(
-          cowId: widget.cowId,
-          fedAt: _feedFedAt.text.trim(),
-          feedName: _feedName.text.trim(),
-          quantity: _feedQty.text.trim(),
-          unit: _feedUnit.text.trim(),
-          unitCost: _feedUnitCost.text.trim(),
-          note: note.isEmpty ? null : note,
-        );
-      }
-      setState(() {
-        _feedingOffset = 0;
-        _resetFeedingForm();
-      });
-      await _loadFeedings();
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    }
+    final saved = _editingFeedingId != null
+        ? await _take(
+            await getIt<UpdateCowFeedingUseCase>()(
+              cowId: widget.cowId,
+              feedingId: _editingFeedingId!,
+              fedAt: _feedFedAt.text.trim(),
+              feedName: _feedName.text.trim(),
+              quantity: _feedQty.text.trim(),
+              unit: _feedUnit.text.trim(),
+              unitCost: _feedUnitCost.text.trim(),
+              note: note.isEmpty ? null : note,
+            ),
+          )
+        : await _take(
+            await getIt<AddCowFeedingUseCase>()(
+              cowId: widget.cowId,
+              fedAt: _feedFedAt.text.trim(),
+              feedName: _feedName.text.trim(),
+              quantity: _feedQty.text.trim(),
+              unit: _feedUnit.text.trim(),
+              unitCost: _feedUnitCost.text.trim(),
+              note: note.isEmpty ? null : note,
+            ),
+          );
+    if (saved == null) return;
+    setState(() {
+      _feedingOffset = 0;
+      _resetFeedingForm();
+    });
+    await _loadFeedings();
   }
 
   Future<void> _deleteFeeding(CowFeedingEntity row) async {
@@ -429,13 +446,12 @@ class _CowDetailPageState extends State<CowDetailPage> {
       ),
     );
     if (ok != true) return;
-    try {
-      await getIt<DeleteCowFeeding>()(widget.cowId, row.id);
-      if (_editingFeedingId == row.id) _resetFeedingForm();
-      await _loadFeedings();
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    }
+    final deleted = await _take(
+      await getIt<DeleteCowFeedingUseCase>()(widget.cowId, row.id),
+    );
+    if (deleted == null) return;
+    if (_editingFeedingId == row.id) _resetFeedingForm();
+    await _loadFeedings();
   }
 
   String _paginationSummaryText(AppLocalizations l10n, int offset, int total) {
@@ -444,11 +460,18 @@ class _CowDetailPageState extends State<CowDetailPage> {
     return l10n.paginationSummary(page, totalPages, total);
   }
 
-  Widget _buildMilkSection(CowEntity cow, bool canWrite, AppLocalizations l10n) {
+  Widget _buildMilkSection(
+    CowEntity cow,
+    bool canWrite,
+    AppLocalizations l10n,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.milkProduction, style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          l10n.milkProduction,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         if (!cow.milkEligible)
           Text(l10n.milkNotForMeat)
         else ...[
@@ -590,7 +613,12 @@ class _CowDetailPageState extends State<CowDetailPage> {
               ],
               rows: [
                 for (var i = 0; i < _feedings.length; i++)
-                  _feedingRow(_feedings[i], _feedingOffset + i + 1, canWrite, l10n),
+                  _feedingRow(
+                    _feedings[i],
+                    _feedingOffset + i + 1,
+                    canWrite,
+                    l10n,
+                  ),
               ],
             ),
           ),
@@ -603,8 +631,11 @@ class _CowDetailPageState extends State<CowDetailPage> {
             await _loadFeedings();
           },
           semanticsLabel: l10n.feedingPaginationLabel,
-          summaryText:
-              _paginationSummaryText(l10n, _feedingOffset, _feedingTotal),
+          summaryText: _paginationSummaryText(
+            l10n,
+            _feedingOffset,
+            _feedingTotal,
+          ),
           previousLabel: l10n.paginationPrevious,
           nextLabel: l10n.paginationNext,
         ),
@@ -629,9 +660,7 @@ class _CowDetailPageState extends State<CowDetailPage> {
               ),
               TextField(
                 controller: _feedUnitCost,
-                decoration: InputDecoration(
-                  labelText: l10n.unitCost,
-                ),
+                decoration: InputDecoration(labelText: l10n.unitCost),
               ),
               TextField(
                 controller: _feedNote,
@@ -643,7 +672,9 @@ class _CowDetailPageState extends State<CowDetailPage> {
           FilledButton(
             onPressed: _saveFeeding,
             child: Text(
-              _editingFeedingId != null ? l10n.updateFeedingEntry : l10n.addFeeding,
+              _editingFeedingId != null
+                  ? l10n.updateFeedingEntry
+                  : l10n.addFeeding,
             ),
           ),
           if (_editingFeedingId != null)
@@ -696,7 +727,11 @@ class _CowDetailPageState extends State<CowDetailPage> {
     );
   }
 
-  Widget _buildDetailChrome(CowEntity cow, AppLocalizations l10n, bool canWrite) {
+  Widget _buildDetailChrome(
+    CowEntity cow,
+    AppLocalizations l10n,
+    bool canWrite,
+  ) {
     final tokens = AppTokens.of(context);
     final photoLabel = _cowPhotoSemantics(cow, l10n);
     final image = CowImagePanel(
@@ -714,15 +749,9 @@ class _CowDetailPageState extends State<CowDetailPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ListTile(title: Text(l10n.breed), subtitle: Text(cow.breed ?? '—')),
-        ListTile(
-          title: Text(l10n.weightKg),
-          subtitle: Text(cow.weight ?? '—'),
-        ),
+        ListTile(title: Text(l10n.weightKg), subtitle: Text(cow.weight ?? '—')),
         ListTile(title: Text(l10n.color), subtitle: Text(cow.color ?? '—')),
-        ListTile(
-          title: Text(l10n.notes),
-          subtitle: Text(cow.notes ?? '—'),
-        ),
+        ListTile(title: Text(l10n.notes), subtitle: Text(cow.notes ?? '—')),
       ],
     );
 

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:mobile/domain/failures.dart';
-import 'package:mobile/domain/use_cases/cow/cows_usecases.dart';
+import 'package:mobile/domain/use_cases/cow/create_cow_use_case.dart';
+import 'package:mobile/domain/use_cases/cow/upload_cow_image_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
@@ -77,19 +77,28 @@ class _CowCreatePageState extends State<CowCreatePage> {
       _saving = true;
       _error = null;
     });
-    try {
-      var cow = await getIt<CreateCow>()(params);
-      final imagePath = _imagePath;
-      if (imagePath != null) {
-        cow = await getIt<UploadCowImage>()(cow.id, imagePath);
-      }
-      if (!mounted) return;
-      context.go(AppRoutes.cow(cow.id));
-    } on Failure catch (e) {
-      setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final created = await getIt<CreateCowUseCase>()(params);
+    if (!mounted) return;
+    await created.when(
+      success: (cow) async {
+        final imagePath = _imagePath;
+        if (imagePath == null) {
+          context.go(AppRoutes.cow(cow.id));
+          return;
+        }
+        final uploaded = await getIt<UploadCowImageUseCase>()(
+          cow.id,
+          imagePath,
+        );
+        if (!mounted) return;
+        uploaded.when(
+          success: (withImage) => context.go(AppRoutes.cow(withImage.id)),
+          failure: (failure) => setState(() => _error = failure.message),
+        );
+      },
+      failure: (failure) async => setState(() => _error = failure.message),
+    );
+    if (mounted) setState(() => _saving = false);
   }
 
   @override
