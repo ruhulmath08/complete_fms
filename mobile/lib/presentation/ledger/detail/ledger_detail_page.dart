@@ -1,30 +1,46 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/domain/use_cases/ledger/archive_ledger_entry_use_case.dart';
-import 'package:mobile/domain/use_cases/ledger/get_ledger_entry_use_case.dart';
-import 'package:mobile/domain/use_cases/ledger/update_ledger_entry_use_case.dart';
+import 'package:mobile/domain/entities/ledger/ledger_entry_category_entity.dart';
+import 'package:mobile/domain/entities/ledger/ledger_entry_entity.dart';
+import 'package:mobile/domain/entities/ledger/ledger_entry_type_entity.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/presentation/ledger/detail/bloc/ledger_detail_bloc.dart';
 import 'package:mobile/presentation/ledger/widgets/ledger_entry_form_fields.dart';
-import 'package:mobile/domain/entities/ledger/ledger_entry_entity.dart';
-import 'package:mobile/domain/entities/ledger/ledger_entry_category_entity.dart';
-import 'package:mobile/domain/entities/ledger/ledger_entry_type_entity.dart';
 import 'package:mobile/presentation/shared/widgets/async_state_views.dart';
 
-class LedgerDetailPage extends StatefulWidget {
+class LedgerDetailPage extends StatelessWidget {
   const LedgerDetailPage({super.key, required this.entryId});
 
   final String entryId;
 
   @override
-  State<LedgerDetailPage> createState() => _LedgerDetailPageState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          getIt<LedgerDetailBloc>()..add(LedgerDetailStarted(entryId)),
+      child: _LedgerDetailView(entryId: entryId),
+    );
+  }
 }
 
-class _LedgerDetailPageState extends State<LedgerDetailPage> {
+class _LedgerDetailView extends StatefulWidget {
+  const _LedgerDetailView({required this.entryId});
+
+  final String entryId;
+
+  @override
+  State<_LedgerDetailView> createState() => _LedgerDetailViewState();
+}
+
+class _LedgerDetailViewState extends State<_LedgerDetailView> {
   LedgerEntryEntity? _entry;
   bool _loading = true;
   bool _editing = false;
   bool _saving = false;
   String? _error;
+  String _seenBlocError = '';
+  int _seenSignal = 0;
 
   final _occurredAt = TextEditingController();
   final _amount = TextEditingController();
@@ -36,7 +52,10 @@ class _LedgerDetailPageState extends State<LedgerDetailPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _consume(context.read<LedgerDetailBloc>().state);
+    });
   }
 
   @override
@@ -48,6 +67,33 @@ class _LedgerDetailPageState extends State<LedgerDetailPage> {
     super.dispose();
   }
 
+  void _syncFields(LedgerDetailState state) {
+    _entry = state.entry;
+    _loading = state.loading;
+    _saving = state.saving;
+    if (state.errorMessage != _seenBlocError) {
+      _seenBlocError = state.errorMessage;
+      _error = state.errorMessage.isEmpty ? null : state.errorMessage;
+    }
+  }
+
+  void _consume(LedgerDetailState state) {
+    if (state.signalId == _seenSignal) return;
+    _seenSignal = state.signalId;
+    switch (state.signal) {
+      case LedgerDetailSignal.none:
+        return;
+      case LedgerDetailSignal.hydrate:
+        final entry = state.entry;
+        if (entry != null) _hydrate(entry);
+      case LedgerDetailSignal.exitEdit:
+        final entry = state.entry;
+        if (entry != null) _hydrate(entry);
+        _editing = false;
+    }
+    if (mounted) setState(() {});
+  }
+
   void _hydrate(LedgerEntryEntity entry) {
     _occurredAt.text = entry.occurredAt;
     _amount.text = entry.amount;
@@ -57,61 +103,7 @@ class _LedgerDetailPageState extends State<LedgerDetailPage> {
     _category = entry.category;
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final result = await getIt<GetLedgerEntryUseCase>()(widget.entryId);
-    if (!mounted) return;
-    result.when(
-      success: (entry) {
-        _hydrate(entry);
-        setState(() {
-          _entry = entry;
-          _loading = false;
-        });
-      },
-      failure: (failure) {
-        setState(() {
-          _error = failure.message;
-          _loading = false;
-        });
-      },
-    );
-  }
-
-  Future<void> _save() async {
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    final result = await getIt<UpdateLedgerEntryUseCase>()(
-      widget.entryId,
-      buildLedgerEntryWriteParams(
-        occurredAt: _occurredAt,
-        amount: _amount,
-        unit: _unit,
-        note: _note,
-        entryType: _entryType,
-        category: _category,
-      ),
-    );
-    if (!mounted) return;
-    await result.when(
-      success: (_) async {
-        setState(() => _editing = false);
-        await _load();
-      },
-      failure: (failure) async {
-        setState(() => _error = failure.message);
-      },
-    );
-    if (mounted) setState(() => _saving = false);
-  }
-
-  Future<void> _archive() async {
-    final l10n = AppLocalizations.of(context)!;
+  Future<void> _archive(AppLocalizations l10n) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -129,19 +121,22 @@ class _LedgerDetailPageState extends State<LedgerDetailPage> {
         ],
       ),
     );
-    if (ok != true) return;
-    final result = await getIt<ArchiveLedgerEntryUseCase>()(widget.entryId);
-    if (!mounted) return;
-    await result.when(
-      success: (_) async => _load(),
-      failure: (failure) async {
-        setState(() => _error = failure.message);
-      },
+    if (ok != true || !mounted) return;
+    context.read<LedgerDetailBloc>().add(
+      LedgerDetailArchiveRequested(widget.entryId),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<LedgerDetailBloc, LedgerDetailState>(
+      listener: (context, state) => _consume(state),
+      child: Builder(builder: _buildScreen),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
+    _syncFields(context.watch<LedgerDetailBloc>().state);
     final l10n = AppLocalizations.of(context)!;
     if (_loading) return const LoadingView();
     final entry = _entry;
@@ -179,7 +174,7 @@ class _LedgerDetailPageState extends State<LedgerDetailPage> {
               ),
               const SizedBox(width: 8),
               OutlinedButton(
-                onPressed: _archive,
+                onPressed: () => _archive(l10n),
                 child: Text(l10n.archiveLedgerEntry),
               ),
             ],
@@ -195,12 +190,26 @@ class _LedgerDetailPageState extends State<LedgerDetailPage> {
             note: _note,
             entryType: _entryType,
             category: _category,
-            onEntryTypeChanged: (v) => setState(() => _entryType = v),
-            onCategoryChanged: (v) => setState(() => _category = v),
+            onEntryTypeChanged: (value) => setState(() => _entryType = value),
+            onCategoryChanged: (value) => setState(() => _category = value),
           ),
           const SizedBox(height: 12),
           FilledButton(
-            onPressed: _saving ? null : _save,
+            onPressed: _saving
+                ? null
+                : () => context.read<LedgerDetailBloc>().add(
+                    LedgerDetailSaveRequested(
+                      entryId: widget.entryId,
+                      params: buildLedgerEntryWriteParams(
+                        occurredAt: _occurredAt,
+                        amount: _amount,
+                        unit: _unit,
+                        note: _note,
+                        entryType: _entryType,
+                        category: _category,
+                      ),
+                    ),
+                  ),
             child: Text(_saving ? l10n.saving : l10n.save),
           ),
         ] else ...[

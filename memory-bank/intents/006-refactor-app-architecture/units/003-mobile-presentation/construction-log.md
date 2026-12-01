@@ -2,7 +2,7 @@
 unit: 003-mobile-presentation
 intent: 006-refactor-app-architecture
 created: "2026-12-01T09:48:00Z"
-last_updated: "2026-12-01T11:12:00Z"
+last_updated: "2026-12-01T11:30:00Z"
 ---
 
 # Construction Log: 003-mobile-presentation
@@ -29,7 +29,7 @@ last_updated: "2026-12-01T11:12:00Z"
 |---------|---------|--------|---------|
 | 038-mobile-presentation | 001, 002, 003 | complete | - |
 | 039-mobile-presentation | 004, 005, 006 | complete | - |
-| 040-mobile-presentation | 007, 008, 009 | planned | - |
+| 040-mobile-presentation | 007, 008, 009 | in-progress | - |
 
 ## Execution History
 
@@ -49,6 +49,9 @@ last_updated: "2026-12-01T11:12:00Z"
 | 2026-12-01T11:11:00Z | 039-mobile-presentation | checkpoint | test report ready for review |
 | 2026-12-01T11:12:00Z | 039-mobile-presentation | stage-complete | test → complete |
 | 2026-12-01T11:12:00Z | 039-mobile-presentation | completed | All 3 stages done |
+| 2026-12-01T11:20:00Z | 040-mobile-presentation | started | Stage 1: plan |
+| 2026-12-01T11:26:00Z | 040-mobile-presentation | stage-complete | plan → implement |
+| 2026-12-01T11:30:00Z | 040-mobile-presentation | checkpoint | implement walkthrough ready for review |
 
 ## Execution Summary
 
@@ -57,10 +60,10 @@ last_updated: "2026-12-01T11:12:00Z"
 | Original bolts planned | 3 |
 | Current bolt count | 3 |
 | Bolts completed | 2 |
-| Bolts in progress | 0 |
-| Bolts remaining | 1 |
+| Bolts in progress | 1 |
+| Bolts remaining | 0 |
 | Replanning events | 0 |
 
 ## Notes
 
-Bolts 038 and 039 are complete. Ledger, dashboard, and the behavior guard stay in bolt 040.
+Bolts 038 and 039 are complete. Bolt 040 implement is ready for review: ledger, dashboard, and the behavior guard.

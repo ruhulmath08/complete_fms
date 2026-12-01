@@ -112,6 +112,7 @@ import 'package:mobile/presentation/auth/sign_up/bloc/sign_up_bloc.dart';
 import 'package:mobile/presentation/cows/create/bloc/cow_create_bloc.dart';
 import 'package:mobile/presentation/cows/detail/bloc/cow_detail_bloc.dart';
 import 'package:mobile/presentation/cows/list/bloc/cows_list_bloc.dart';
+import 'package:mobile/presentation/dashboard/bloc/dashboard_bloc.dart';
 import 'package:mobile/presentation/crops/cycles/create/bloc/crop_cycle_create_bloc.dart';
 import 'package:mobile/presentation/crops/cycles/detail/bloc/crop_cycle_detail_bloc.dart';
 import 'package:mobile/presentation/crops/cycles/list/bloc/crop_cycles_list_bloc.dart';
@@ -121,6 +122,9 @@ import 'package:mobile/presentation/crops/names/list/bloc/crop_names_list_bloc.d
 import 'package:mobile/presentation/inventory/create/bloc/inventory_create_bloc.dart';
 import 'package:mobile/presentation/inventory/detail/bloc/inventory_detail_bloc.dart';
 import 'package:mobile/presentation/inventory/list/bloc/inventory_list_bloc.dart';
+import 'package:mobile/presentation/ledger/create/bloc/ledger_create_bloc.dart';
+import 'package:mobile/presentation/ledger/detail/bloc/ledger_detail_bloc.dart';
+import 'package:mobile/presentation/ledger/list/bloc/ledger_list_bloc.dart';
 import 'package:mobile/presentation/poultry/create/bloc/poultry_create_bloc.dart';
 import 'package:mobile/presentation/poultry/detail/bloc/poultry_detail_bloc.dart';
 import 'package:mobile/presentation/poultry/list/bloc/poultry_list_bloc.dart';
@@ -460,6 +464,30 @@ void configureDependencies({bool reset = false}) {
         updateInventoryItemUseCase: getIt<UpdateInventoryItemUseCase>(),
         archiveInventoryItemUseCase: getIt<ArchiveInventoryItemUseCase>(),
         addStockUpdateUseCase: getIt<AddStockUpdateUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => LedgerListBloc(
+        listLedgerEntriesUseCase: getIt<ListLedgerEntriesUseCase>(),
+        getPeriodTotalsUseCase: getIt<GetPeriodTotalsUseCase>(),
+        getLedgerSeriesUseCase: getIt<GetLedgerSeriesUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => LedgerCreateBloc(
+        createLedgerEntryUseCase: getIt<CreateLedgerEntryUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => LedgerDetailBloc(
+        getLedgerEntryUseCase: getIt<GetLedgerEntryUseCase>(),
+        updateLedgerEntryUseCase: getIt<UpdateLedgerEntryUseCase>(),
+        archiveLedgerEntryUseCase: getIt<ArchiveLedgerEntryUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => DashboardBloc(
+        getDashboardAggregatesUseCase: getIt<GetDashboardAggregatesUseCase>(),
       ),
     )
     ..registerSingleton(apiActivity)

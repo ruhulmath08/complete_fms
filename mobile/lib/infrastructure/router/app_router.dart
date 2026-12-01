@@ -16,13 +16,13 @@ import 'package:mobile/presentation/crops/cycles/list/crop_cycles_list_page.dart
 import 'package:mobile/presentation/crops/names/create/crop_name_create_page.dart';
 import 'package:mobile/presentation/crops/names/detail/crop_name_detail_page.dart';
 import 'package:mobile/presentation/crops/names/list/crop_names_list_page.dart';
-import 'package:mobile/presentation/dashboard/pages/dashboard_page.dart';
+import 'package:mobile/presentation/dashboard/dashboard_page.dart';
 import 'package:mobile/presentation/inventory/create/inventory_create_page.dart';
 import 'package:mobile/presentation/inventory/detail/inventory_detail_page.dart';
 import 'package:mobile/presentation/inventory/list/inventory_list_page.dart';
-import 'package:mobile/presentation/ledger/pages/ledger_create_page.dart';
-import 'package:mobile/presentation/ledger/pages/ledger_detail_page.dart';
-import 'package:mobile/presentation/ledger/pages/ledger_list_page.dart';
+import 'package:mobile/presentation/ledger/create/ledger_create_page.dart';
+import 'package:mobile/presentation/ledger/detail/ledger_detail_page.dart';
+import 'package:mobile/presentation/ledger/list/ledger_list_page.dart';
 import 'package:mobile/presentation/poultry/create/poultry_create_page.dart';
 import 'package:mobile/presentation/poultry/detail/poultry_detail_page.dart';
 import 'package:mobile/presentation/poultry/list/poultry_list_page.dart';

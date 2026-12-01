@@ -5,7 +5,8 @@ import 'package:mobile/domain/failures.dart';
 import 'package:mobile/domain/result.dart';
 import 'package:mobile/domain/use_cases/dashboard/get_dashboard_aggregates_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
-import 'package:mobile/presentation/dashboard/pages/dashboard_page.dart';
+import 'package:mobile/presentation/dashboard/bloc/dashboard_bloc.dart';
+import 'package:mobile/presentation/dashboard/dashboard_page.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mobile/domain/entities/dashboard/dashboard_aggregates_entity.dart';
 import 'package:mobile/domain/entities/dashboard/dashboard_series_key_entity.dart';
@@ -49,7 +50,13 @@ void main() {
         grain: any(named: 'grain'),
       ),
     ).thenAnswer((_) async => Success(_aggregates()));
-    getIt.registerSingleton<GetDashboardAggregatesUseCase>(usecase);
+    getIt
+      ..registerSingleton<GetDashboardAggregatesUseCase>(usecase)
+      ..registerFactory(
+        () => DashboardBloc(
+          getDashboardAggregatesUseCase: getIt<GetDashboardAggregatesUseCase>(),
+        ),
+      );
   });
 
   tearDown(() async {

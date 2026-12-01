@@ -6,7 +6,8 @@ import 'package:mobile/domain/use_cases/ledger/get_ledger_series_use_case.dart';
 import 'package:mobile/domain/use_cases/ledger/get_period_totals_use_case.dart';
 import 'package:mobile/domain/use_cases/ledger/list_ledger_entries_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
-import 'package:mobile/presentation/ledger/pages/ledger_list_page.dart';
+import 'package:mobile/presentation/ledger/list/bloc/ledger_list_bloc.dart';
+import 'package:mobile/presentation/ledger/list/ledger_list_page.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mobile/domain/entities/common/paged_result_entity.dart';
 import 'package:mobile/domain/entities/ledger/ledger_entry_entity.dart';
@@ -95,7 +96,14 @@ void main() {
     getIt
       ..registerSingleton<ListLedgerEntriesUseCase>(list)
       ..registerSingleton<GetPeriodTotalsUseCase>(totals)
-      ..registerSingleton<GetLedgerSeriesUseCase>(series);
+      ..registerSingleton<GetLedgerSeriesUseCase>(series)
+      ..registerFactory(
+        () => LedgerListBloc(
+          listLedgerEntriesUseCase: getIt<ListLedgerEntriesUseCase>(),
+          getPeriodTotalsUseCase: getIt<GetPeriodTotalsUseCase>(),
+          getLedgerSeriesUseCase: getIt<GetLedgerSeriesUseCase>(),
+        ),
+      );
   });
 
   tearDown(() async => getIt.reset());
