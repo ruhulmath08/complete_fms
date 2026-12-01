@@ -112,6 +112,15 @@ import 'package:mobile/presentation/auth/sign_up/bloc/sign_up_bloc.dart';
 import 'package:mobile/presentation/cows/create/bloc/cow_create_bloc.dart';
 import 'package:mobile/presentation/cows/detail/bloc/cow_detail_bloc.dart';
 import 'package:mobile/presentation/cows/list/bloc/cows_list_bloc.dart';
+import 'package:mobile/presentation/crops/cycles/create/bloc/crop_cycle_create_bloc.dart';
+import 'package:mobile/presentation/crops/cycles/detail/bloc/crop_cycle_detail_bloc.dart';
+import 'package:mobile/presentation/crops/cycles/list/bloc/crop_cycles_list_bloc.dart';
+import 'package:mobile/presentation/crops/names/create/bloc/crop_name_create_bloc.dart';
+import 'package:mobile/presentation/crops/names/detail/bloc/crop_name_detail_bloc.dart';
+import 'package:mobile/presentation/crops/names/list/bloc/crop_names_list_bloc.dart';
+import 'package:mobile/presentation/inventory/create/bloc/inventory_create_bloc.dart';
+import 'package:mobile/presentation/inventory/detail/bloc/inventory_detail_bloc.dart';
+import 'package:mobile/presentation/inventory/list/bloc/inventory_list_bloc.dart';
 import 'package:mobile/presentation/poultry/create/bloc/poultry_create_bloc.dart';
 import 'package:mobile/presentation/poultry/detail/bloc/poultry_detail_bloc.dart';
 import 'package:mobile/presentation/poultry/list/bloc/poultry_list_bloc.dart';
@@ -384,6 +393,73 @@ void configureDependencies({bool reset = false}) {
         addPoultryFeedingUseCase: getIt<AddPoultryFeedingUseCase>(),
         updatePoultryFeedingUseCase: getIt<UpdatePoultryFeedingUseCase>(),
         deletePoultryFeedingUseCase: getIt<DeletePoultryFeedingUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => CropNamesListBloc(
+        listCropNamesUseCase: getIt<ListCropNamesUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => CropNameCreateBloc(
+        createCropNameUseCase: getIt<CreateCropNameUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => CropNameDetailBloc(
+        getCropNameUseCase: getIt<GetCropNameUseCase>(),
+        updateCropNameUseCase: getIt<UpdateCropNameUseCase>(),
+        archiveCropNameUseCase: getIt<ArchiveCropNameUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => CropCyclesListBloc(
+        listCropNamesUseCase: getIt<ListCropNamesUseCase>(),
+        listCropCyclesUseCase: getIt<ListCropCyclesUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => CropCycleCreateBloc(
+        listCropNamesUseCase: getIt<ListCropNamesUseCase>(),
+        createCropCycleUseCase: getIt<CreateCropCycleUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => CropCycleDetailBloc(
+        getCropCycleUseCase: getIt<GetCropCycleUseCase>(),
+        listCropNamesUseCase: getIt<ListCropNamesUseCase>(),
+        getCropCycleSummaryUseCase: getIt<GetCropCycleSummaryUseCase>(),
+        listCropExpensesUseCase: getIt<ListCropExpensesUseCase>(),
+        listHarvestsUseCase: getIt<ListHarvestsUseCase>(),
+        updateCropCycleUseCase: getIt<UpdateCropCycleUseCase>(),
+        archiveCropCycleUseCase: getIt<ArchiveCropCycleUseCase>(),
+        addCropExpenseUseCase: getIt<AddCropExpenseUseCase>(),
+        updateCropExpenseUseCase: getIt<UpdateCropExpenseUseCase>(),
+        deleteCropExpenseUseCase: getIt<DeleteCropExpenseUseCase>(),
+        addHarvestUseCase: getIt<AddHarvestUseCase>(),
+        updateHarvestUseCase: getIt<UpdateHarvestUseCase>(),
+        deleteHarvestUseCase: getIt<DeleteHarvestUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => InventoryListBloc(
+        listInventoryItemsUseCase: getIt<ListInventoryItemsUseCase>(),
+        listFertilizerStockUpdatesUseCase:
+            getIt<ListFertilizerStockUpdatesUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => InventoryCreateBloc(
+        createInventoryItemUseCase: getIt<CreateInventoryItemUseCase>(),
+      ),
+    )
+    ..registerFactory(
+      () => InventoryDetailBloc(
+        getInventoryItemUseCase: getIt<GetInventoryItemUseCase>(),
+        listStockUpdatesUseCase: getIt<ListStockUpdatesUseCase>(),
+        updateInventoryItemUseCase: getIt<UpdateInventoryItemUseCase>(),
+        archiveInventoryItemUseCase: getIt<ArchiveInventoryItemUseCase>(),
+        addStockUpdateUseCase: getIt<AddStockUpdateUseCase>(),
       ),
     )
     ..registerSingleton(apiActivity)

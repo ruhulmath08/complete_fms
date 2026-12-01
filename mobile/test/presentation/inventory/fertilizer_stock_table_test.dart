@@ -1,9 +1,12 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/domain/result.dart';
 import 'package:mobile/domain/use_cases/inventory/list_fertilizer_stock_updates_use_case.dart';
+import 'package:mobile/domain/use_cases/inventory/list_inventory_items_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
-import 'package:mobile/presentation/inventory/widgets/fertilizer_stock_table.dart';
+import 'package:mobile/presentation/inventory/list/bloc/inventory_list_bloc.dart';
+import 'package:mobile/presentation/inventory/list/widgets/fertilizer_stock_table.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mobile/domain/entities/common/paged_result_entity.dart';
 import 'package:mobile/domain/entities/inventory/inventory_category_entity.dart';
@@ -14,6 +17,8 @@ import '../../support/pump_app.dart';
 
 class _MockListFertilizer extends Mock
     implements ListFertilizerStockUpdatesUseCase {}
+
+class _MockListItems extends Mock implements ListInventoryItemsUseCase {}
 
 StockUpdateListItemEntity _row(
   String id,
@@ -31,6 +36,51 @@ StockUpdateListItemEntity _row(
   createdAt: '2026-11-10T10:00:00Z',
   reason: id == '1' ? 'Top dressing' : null,
 );
+
+class _FertilizerHost extends StatelessWidget {
+  const _FertilizerHost({required this.usecase});
+
+  final ListFertilizerStockUpdatesUseCase usecase;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          InventoryListBloc(
+            listInventoryItemsUseCase: _MockListItems(),
+            listFertilizerStockUpdatesUseCase: usecase,
+          )..add(
+            const FertilizerStockRequested(
+              offset: 0,
+              pageSize: 10,
+              requestId: 1,
+            ),
+          ),
+      child: BlocBuilder<InventoryListBloc, InventoryListState>(
+        builder: (context, state) {
+          return SingleChildScrollView(
+            child: FertilizerStockTable(
+              rows: state.fertilizerRows,
+              loading: state.fertilizerLoading,
+              errorMessage: state.fertilizerError,
+              offset: state.fertilizerOffset,
+              total: state.fertilizerTotal,
+              onOffsetChanged: (next) {
+                context.read<InventoryListBloc>().add(
+                  FertilizerStockRequested(
+                    offset: next,
+                    pageSize: 10,
+                    requestId: state.fertilizerRequestId + 1,
+                  ),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
 
 void main() {
   late _MockListFertilizer usecase;
@@ -71,10 +121,7 @@ void main() {
 
     await tester.binding.setSurfaceSize(const Size(900, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await pumpLocalized(
-      tester,
-      const SingleChildScrollView(child: FertilizerStockTable()),
-    );
+    await pumpLocalized(tester, _FertilizerHost(usecase: usecase));
 
     expect(find.text('Fertilizer stock history'), findsWidgets);
     expect(find.text('Urea'), findsOneWidget);
@@ -90,7 +137,7 @@ void main() {
 
     verify(() => usecase(limit: 10, offset: 10)).called(1);
     expect(find.text('MOP'), findsOneWidget);
-    expect(find.text('11'), findsOneWidget); // row number continues paging
+    expect(find.text('11'), findsOneWidget);
     expect(find.text('Page 2 of 3 · 25 total'), findsOneWidget);
   });
 
@@ -110,7 +157,7 @@ void main() {
         ),
       ),
     );
-    await pumpLocalized(tester, const FertilizerStockTable());
+    await pumpLocalized(tester, _FertilizerHost(usecase: usecase));
     expect(find.text('No fertilizer stock updates yet.'), findsOneWidget);
   });
 }

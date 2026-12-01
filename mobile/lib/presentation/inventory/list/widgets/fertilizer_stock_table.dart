@@ -1,76 +1,45 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-
-import 'package:mobile/domain/use_cases/inventory/list_fertilizer_stock_updates_use_case.dart';
-import 'package:mobile/infrastructure/di/injection.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mobile/domain/entities/inventory/stock_change_type_entity.dart';
+import 'package:mobile/domain/entities/inventory/stock_update_list_item_entity.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/presentation/shared/widgets/async_state_views.dart';
 import 'package:mobile/presentation/shared/widgets/offset_pagination_controls.dart';
-import 'package:mobile/domain/entities/inventory/stock_change_type_entity.dart';
-import 'package:mobile/domain/entities/inventory/stock_update_list_item_entity.dart';
 
 /// Read-only fertilizer stock history (all fertilizer items), paginated.
-class FertilizerStockTable extends StatefulWidget {
-  const FertilizerStockTable({super.key, this.pageSize = 10});
+class FertilizerStockTable extends StatelessWidget {
+  const FertilizerStockTable({
+    super.key,
+    this.pageSize = 10,
+    required this.rows,
+    required this.loading,
+    required this.errorMessage,
+    required this.offset,
+    required this.total,
+    required this.onOffsetChanged,
+  });
 
   final int pageSize;
-
-  @override
-  State<FertilizerStockTable> createState() => FertilizerStockTableState();
-}
-
-class FertilizerStockTableState extends State<FertilizerStockTable> {
-  bool _loading = true;
-  String? _error;
-  int _offset = 0;
-  int _total = 0;
-  List<StockUpdateListItemEntity> _rows = const [];
-
-  @override
-  void initState() {
-    super.initState();
-    reload();
-  }
-
-  Future<void> reload() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final result = await getIt<ListFertilizerStockUpdatesUseCase>()(
-      limit: widget.pageSize,
-      offset: _offset,
-    );
-    if (!mounted) return;
-    result.when(
-      success: (page) {
-        setState(() {
-          _rows = page.items;
-          _total = page.total;
-          _loading = false;
-        });
-      },
-      failure: (failure) {
-        setState(() {
-          _error = failure.message;
-          _loading = false;
-        });
-      },
-    );
-  }
+  final List<StockUpdateListItemEntity> rows;
+  final bool loading;
+  final String errorMessage;
+  final int offset;
+  final int total;
+  final ValueChanged<int> onOffsetChanged;
 
   String _summary(AppLocalizations l10n) {
-    final page = (_offset ~/ widget.pageSize) + 1;
-    final totalPages = (_total / widget.pageSize).ceil().clamp(1, 1 << 30);
-    return l10n.paginationSummary(page, totalPages, _total);
+    final page = (offset ~/ pageSize) + 1;
+    final totalPages = (total / pageSize).ceil().clamp(1, 1 << 30);
+    return l10n.paginationSummary(page, totalPages, total);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final tokens = AppTokens.of(context);
+    final error = errorMessage.isEmpty ? null : errorMessage;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -79,12 +48,12 @@ class FertilizerStockTableState extends State<FertilizerStockTable> {
           style: Theme.of(context).textTheme.titleLarge,
         ),
         SizedBox(height: tokens.space2),
-        if (_error != null) ErrorView(message: _error!),
-        if (_loading)
+        if (error != null) ErrorView(message: error),
+        if (loading)
           const Padding(padding: EdgeInsets.all(16), child: LoadingView())
-        else if (_rows.isEmpty && _error == null)
+        else if (rows.isEmpty && error == null)
           Text(l10n.noFertilizerStockUpdates)
-        else if (_rows.isNotEmpty) ...[
+        else if (rows.isNotEmpty) ...[
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: DataTable(
@@ -97,18 +66,18 @@ class FertilizerStockTableState extends State<FertilizerStockTable> {
                 DataColumn(label: Text(l10n.reason)),
               ],
               rows: [
-                for (var i = 0; i < _rows.length; i++)
+                for (var i = 0; i < rows.length; i++)
                   DataRow(
                     cells: [
-                      DataCell(Text('${_offset + i + 1}')),
-                      DataCell(Text(_rows[i].occurredAt)),
+                      DataCell(Text('${offset + i + 1}')),
+                      DataCell(Text(rows[i].occurredAt)),
                       DataCell(
                         InkWell(
                           onTap: () => context.push(
-                            AppRoutes.inventoryItem(_rows[i].inventoryItemId),
+                            AppRoutes.inventoryItem(rows[i].inventoryItemId),
                           ),
                           child: Text(
-                            _rows[i].itemName,
+                            rows[i].itemName,
                             style: TextStyle(
                               color: tokens.primary,
                               decoration: TextDecoration.underline,
@@ -118,28 +87,25 @@ class FertilizerStockTableState extends State<FertilizerStockTable> {
                       ),
                       DataCell(
                         Text(
-                          _rows[i].changeType == StockChangeTypeEntity.add
+                          rows[i].changeType == StockChangeTypeEntity.add
                               ? l10n.stockAdd
                               : l10n.stockUse,
                         ),
                       ),
                       DataCell(
-                        Text('${_rows[i].quantityChange} ${_rows[i].itemUnit}'),
+                        Text('${rows[i].quantityChange} ${rows[i].itemUnit}'),
                       ),
-                      DataCell(Text(_rows[i].reason ?? '—')),
+                      DataCell(Text(rows[i].reason ?? '—')),
                     ],
                   ),
               ],
             ),
           ),
           OffsetPaginationControls(
-            total: _total,
-            limit: widget.pageSize,
-            offset: _offset,
-            onOffsetChanged: (next) async {
-              setState(() => _offset = next);
-              await reload();
-            },
+            total: total,
+            limit: pageSize,
+            offset: offset,
+            onOffsetChanged: onOffsetChanged,
             semanticsLabel: l10n.fertilizerStockHistory,
             summaryText: _summary(l10n),
             previousLabel: l10n.paginationPrevious,

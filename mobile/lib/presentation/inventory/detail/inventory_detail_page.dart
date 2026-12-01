@@ -1,18 +1,15 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/domain/use_cases/inventory/add_stock_update_use_case.dart';
-import 'package:mobile/domain/use_cases/inventory/archive_inventory_item_use_case.dart';
-import 'package:mobile/domain/use_cases/inventory/get_inventory_item_use_case.dart';
-import 'package:mobile/domain/use_cases/inventory/list_stock_updates_use_case.dart';
-import 'package:mobile/domain/use_cases/inventory/update_inventory_item_use_case.dart';
-import 'package:mobile/infrastructure/di/injection.dart';
-import 'package:mobile/l10n/app_localizations.dart';
-import 'package:mobile/presentation/shared/widgets/form_field_column.dart';
-import 'package:mobile/presentation/inventory/widgets/inventory_item_form_fields.dart';
 import 'package:mobile/domain/entities/inventory/inventory_category_entity.dart';
 import 'package:mobile/domain/entities/inventory/inventory_item_entity.dart';
 import 'package:mobile/domain/entities/inventory/stock_change_type_entity.dart';
 import 'package:mobile/domain/entities/inventory/stock_update_entity.dart';
+import 'package:mobile/infrastructure/di/injection.dart';
+import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/presentation/inventory/detail/bloc/inventory_detail_bloc.dart';
+import 'package:mobile/presentation/inventory/widgets/inventory_item_form_fields.dart';
 import 'package:mobile/presentation/shared/widgets/async_state_views.dart';
+import 'package:mobile/presentation/shared/widgets/form_field_column.dart';
 
 String _todayDate() {
   final now = DateTime.now();
@@ -21,22 +18,39 @@ String _todayDate() {
   return '${now.year}-$m-$d';
 }
 
-class InventoryDetailPage extends StatefulWidget {
+class InventoryDetailPage extends StatelessWidget {
   const InventoryDetailPage({super.key, required this.itemId});
 
   final String itemId;
 
   @override
-  State<InventoryDetailPage> createState() => _InventoryDetailPageState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          getIt<InventoryDetailBloc>()..add(InventoryDetailStarted(itemId)),
+      child: _InventoryDetailView(itemId: itemId),
+    );
+  }
 }
 
-class _InventoryDetailPageState extends State<InventoryDetailPage> {
+class _InventoryDetailView extends StatefulWidget {
+  const _InventoryDetailView({required this.itemId});
+
+  final String itemId;
+
+  @override
+  State<_InventoryDetailView> createState() => _InventoryDetailViewState();
+}
+
+class _InventoryDetailViewState extends State<_InventoryDetailView> {
   InventoryItemEntity? _item;
   List<StockUpdateEntity> _updates = const [];
   bool _loading = true;
   bool _editing = false;
   bool _saving = false;
   String? _error;
+  String _seenBlocError = '';
+  int _seenSignal = 0;
 
   final _name = TextEditingController();
   final _quantity = TextEditingController();
@@ -53,7 +67,10 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _consume(context.read<InventoryDetailBloc>().state);
+    });
   }
 
   @override
@@ -73,6 +90,37 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
     super.dispose();
   }
 
+  void _syncFields(InventoryDetailState state) {
+    _item = state.item;
+    _updates = state.updates;
+    _loading = state.loading;
+    _saving = state.saving;
+    if (state.errorMessage != _seenBlocError) {
+      _seenBlocError = state.errorMessage;
+      _error = state.errorMessage.isEmpty ? null : state.errorMessage;
+    }
+  }
+
+  void _consume(InventoryDetailState state) {
+    if (state.signalId == _seenSignal) return;
+    _seenSignal = state.signalId;
+    switch (state.signal) {
+      case InventoryDetailSignal.none:
+        return;
+      case InventoryDetailSignal.hydrate:
+        final item = state.item;
+        if (item != null) _hydrate(item);
+      case InventoryDetailSignal.exitEdit:
+        final item = state.item;
+        if (item != null) _hydrate(item);
+        _editing = false;
+      case InventoryDetailSignal.resetStock:
+        _quantityChange.clear();
+        _reason.clear();
+    }
+    if (mounted) setState(() {});
+  }
+
   void _hydrate(InventoryItemEntity item) {
     _name.text = item.name;
     _quantity.text = item.quantity;
@@ -82,74 +130,7 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
     _category = item.category;
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final itemResult = await getIt<GetInventoryItemUseCase>()(widget.itemId);
-    if (!mounted) return;
-    final item = await itemResult.when(
-      success: (value) async => value,
-      failure: (failure) async {
-        setState(() {
-          _error = failure.message;
-          _loading = false;
-        });
-        return null;
-      },
-    );
-    if (item == null || !mounted) return;
-    final updatesResult = await getIt<ListStockUpdatesUseCase>()(widget.itemId);
-    if (!mounted) return;
-    updatesResult.when(
-      success: (updates) {
-        _hydrate(item);
-        setState(() {
-          _item = item;
-          _updates = updates.items;
-          _loading = false;
-        });
-      },
-      failure: (failure) {
-        setState(() {
-          _error = failure.message;
-          _loading = false;
-        });
-      },
-    );
-  }
-
-  Future<void> _save() async {
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    final result = await getIt<UpdateInventoryItemUseCase>()(
-      widget.itemId,
-      buildInventoryItemUpdateParams(
-        name: _name,
-        unit: _unit,
-        pricePerUnit: _pricePerUnit,
-        note: _note,
-        category: _category,
-      ),
-    );
-    if (!mounted) return;
-    await result.when(
-      success: (_) async {
-        setState(() => _editing = false);
-        await _load();
-      },
-      failure: (failure) async {
-        setState(() => _error = failure.message);
-      },
-    );
-    if (mounted) setState(() => _saving = false);
-  }
-
-  Future<void> _archive() async {
-    final l10n = AppLocalizations.of(context)!;
+  Future<void> _archive(AppLocalizations l10n) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -167,41 +148,22 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
         ],
       ),
     );
-    if (ok != true) return;
-    final result = await getIt<ArchiveInventoryItemUseCase>()(widget.itemId);
-    if (!mounted) return;
-    await result.when(
-      success: (_) async => _load(),
-      failure: (failure) async {
-        setState(() => _error = failure.message);
-      },
-    );
-  }
-
-  Future<void> _addStock() async {
-    setState(() => _error = null);
-    final result = await getIt<AddStockUpdateUseCase>()(
-      itemId: widget.itemId,
-      occurredAt: _occurredAt.text.trim(),
-      changeType: _changeType,
-      quantityChange: _quantityChange.text.trim(),
-      reason: _reason.text.trim().isEmpty ? null : _reason.text.trim(),
-    );
-    if (!mounted) return;
-    await result.when(
-      success: (_) async {
-        _quantityChange.clear();
-        _reason.clear();
-        await _load();
-      },
-      failure: (failure) async {
-        setState(() => _error = failure.message);
-      },
+    if (ok != true || !mounted) return;
+    context.read<InventoryDetailBloc>().add(
+      InventoryDetailArchiveRequested(widget.itemId),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<InventoryDetailBloc, InventoryDetailState>(
+      listener: (context, state) => _consume(state),
+      child: Builder(builder: _buildScreen),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
+    _syncFields(context.watch<InventoryDetailBloc>().state);
     final l10n = AppLocalizations.of(context)!;
     if (_loading) return const LoadingView();
     final item = _item;
@@ -235,7 +197,7 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
                 child: Text(_editing ? l10n.cancel : l10n.edit),
               ),
               TextButton(
-                onPressed: _archive,
+                onPressed: () => _archive(l10n),
                 child: Text(l10n.archiveInventoryItem),
               ),
             ],
@@ -249,10 +211,23 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
             pricePerUnit: _pricePerUnit,
             note: _note,
             category: _category,
-            onCategoryChanged: (v) => setState(() => _category = v),
+            onCategoryChanged: (value) => setState(() => _category = value),
           ),
           FilledButton(
-            onPressed: _saving ? null : _save,
+            onPressed: _saving
+                ? null
+                : () => context.read<InventoryDetailBloc>().add(
+                    InventoryDetailSaveRequested(
+                      itemId: widget.itemId,
+                      params: buildInventoryItemUpdateParams(
+                        name: _name,
+                        unit: _unit,
+                        pricePerUnit: _pricePerUnit,
+                        note: _note,
+                        category: _category,
+                      ),
+                    ),
+                  ),
             child: Text(_saving ? l10n.saving : l10n.save),
           ),
         ] else ...[
@@ -304,8 +279,8 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
                     child: Text(l10n.stockUse),
                   ),
                 ],
-                onChanged: (v) {
-                  if (v != null) setState(() => _changeType = v);
+                onChanged: (value) {
+                  if (value != null) setState(() => _changeType = value);
                 },
               ),
               TextField(
@@ -322,7 +297,21 @@ class _InventoryDetailPageState extends State<InventoryDetailPage> {
             ],
           ),
           const SizedBox(height: FormFieldColumn.gap),
-          FilledButton(onPressed: _addStock, child: Text(l10n.addStockUpdate)),
+          FilledButton(
+            onPressed: () {
+              final reason = _reason.text.trim();
+              context.read<InventoryDetailBloc>().add(
+                InventoryStockAddRequested(
+                  itemId: widget.itemId,
+                  occurredAt: _occurredAt.text.trim(),
+                  changeType: _changeType,
+                  quantityChange: _quantityChange.text.trim(),
+                  reason: reason.isEmpty ? null : reason,
+                ),
+              );
+            },
+            child: Text(l10n.addStockUpdate),
+          ),
         ] else
           Text(l10n.inventoryArchivedReadOnly),
       ],

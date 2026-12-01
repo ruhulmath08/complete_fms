@@ -1,30 +1,18 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/domain/result.dart';
-import 'package:mobile/domain/use_cases/crop/add_crop_expense_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/add_harvest_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/archive_crop_cycle_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/delete_crop_expense_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/delete_harvest_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/get_crop_cycle_summary_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/get_crop_cycle_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/list_crop_expenses_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/list_crop_names_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/list_harvests_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/update_crop_cycle_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/update_crop_expense_use_case.dart';
-import 'package:mobile/domain/use_cases/crop/update_harvest_use_case.dart';
-import 'package:mobile/infrastructure/di/injection.dart';
-import 'package:mobile/infrastructure/theme/app_theme.dart';
-import 'package:mobile/l10n/app_localizations.dart';
-import 'package:mobile/presentation/shared/widgets/form_field_column.dart';
-import 'package:mobile/presentation/crops/widgets/crop_cycle_form_fields.dart';
 import 'package:mobile/domain/entities/crop/crop_cycle_entity.dart';
 import 'package:mobile/domain/entities/crop/crop_expense_entity.dart';
 import 'package:mobile/domain/entities/crop/crop_name_entity.dart';
 import 'package:mobile/domain/entities/crop/cycle_summary_entity.dart';
 import 'package:mobile/domain/entities/crop/expense_category_entity.dart';
 import 'package:mobile/domain/entities/crop/harvest_entity.dart';
+import 'package:mobile/infrastructure/di/injection.dart';
+import 'package:mobile/infrastructure/theme/app_theme.dart';
+import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/presentation/crops/cycles/detail/bloc/crop_cycle_detail_bloc.dart';
+import 'package:mobile/presentation/crops/widgets/crop_cycle_form_fields.dart';
 import 'package:mobile/presentation/shared/widgets/async_state_views.dart';
+import 'package:mobile/presentation/shared/widgets/form_field_column.dart';
 
 String _todayDate() {
   final now = DateTime.now();
@@ -45,16 +33,31 @@ String _categoryLabel(AppLocalizations l10n, ExpenseCategoryEntity category) {
   };
 }
 
-class CropCycleDetailPage extends StatefulWidget {
+class CropCycleDetailPage extends StatelessWidget {
   const CropCycleDetailPage({super.key, required this.cycleId});
 
   final String cycleId;
 
   @override
-  State<CropCycleDetailPage> createState() => _CropCycleDetailPageState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          getIt<CropCycleDetailBloc>()..add(CropCycleDetailStarted(cycleId)),
+      child: _CropCycleDetailView(cycleId: cycleId),
+    );
+  }
 }
 
-class _CropCycleDetailPageState extends State<CropCycleDetailPage> {
+class _CropCycleDetailView extends StatefulWidget {
+  const _CropCycleDetailView({required this.cycleId});
+
+  final String cycleId;
+
+  @override
+  State<_CropCycleDetailView> createState() => _CropCycleDetailViewState();
+}
+
+class _CropCycleDetailViewState extends State<_CropCycleDetailView> {
   CropCycleEntity? _cycle;
   CycleSummaryEntity? _summary;
   List<CropExpenseEntity> _expenses = const [];
@@ -65,6 +68,8 @@ class _CropCycleDetailPageState extends State<CropCycleDetailPage> {
   bool _editing = false;
   bool _saving = false;
   String? _error;
+  String _seenBlocError = '';
+  int _seenSignal = 0;
 
   String? _cropNameId;
   final _plantedAt = TextEditingController();
@@ -90,7 +95,10 @@ class _CropCycleDetailPageState extends State<CropCycleDetailPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _consume(context.read<CropCycleDetailBloc>().state);
+    });
   }
 
   @override
@@ -116,6 +124,46 @@ class _CropCycleDetailPageState extends State<CropCycleDetailPage> {
     super.dispose();
   }
 
+  void _syncFields(CropCycleDetailState state) {
+    _cycle = state.cycle;
+    _summary = state.summary;
+    _expenses = state.expenses;
+    _harvests = state.harvests;
+    _cropNames = state.cropNames;
+    _cropLabel = state.cropLabel;
+    _loading = state.loading;
+    _saving = state.saving;
+    if (state.errorMessage != _seenBlocError) {
+      _seenBlocError = state.errorMessage;
+      _error = state.errorMessage.isEmpty ? null : state.errorMessage;
+    }
+  }
+
+  void _consume(CropCycleDetailState state) {
+    if (state.signalId == _seenSignal) return;
+    _seenSignal = state.signalId;
+    switch (state.signal) {
+      case CropCycleDetailSignal.none:
+        return;
+      case CropCycleDetailSignal.hydrate:
+        final cycle = state.cycle;
+        if (cycle != null) _hydrate(cycle);
+      case CropCycleDetailSignal.exitEdit:
+        final cycle = state.cycle;
+        if (cycle != null) _hydrate(cycle);
+        _editing = false;
+      case CropCycleDetailSignal.resetExpense:
+        _resetExpenseForm();
+      case CropCycleDetailSignal.expenseDeleted:
+        if (_editingExpenseId == state.affectedRowId) _resetExpenseForm();
+      case CropCycleDetailSignal.resetHarvest:
+        _resetHarvestForm();
+      case CropCycleDetailSignal.harvestDeleted:
+        if (_editingHarvestId == state.affectedRowId) _resetHarvestForm();
+    }
+    if (mounted) setState(() {});
+  }
+
   void _hydrate(CropCycleEntity cycle) {
     _cropNameId = cycle.cropNameId;
     _plantedAt.text = cycle.plantedAt;
@@ -126,80 +174,13 @@ class _CropCycleDetailPageState extends State<CropCycleDetailPage> {
     _notes.text = cycle.notes ?? '';
   }
 
-  Future<T?> _take<T>(Result<T> result) {
-    return result.when(
-      success: (value) async => value,
-      failure: (failure) async {
-        if (mounted) {
-          setState(() {
-            _error = failure.message;
-            _loading = false;
-          });
-        }
-        return null;
-      },
-    );
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final cycle = await _take(
-      await getIt<GetCropCycleUseCase>()(widget.cycleId),
-    );
-    if (cycle == null || !mounted) return;
-    final names = await _take(
-      await getIt<ListCropNamesUseCase>()(includeArchived: true),
-    );
-    if (names == null || !mounted) return;
-    final summary = await _take(
-      await getIt<GetCropCycleSummaryUseCase>()(widget.cycleId),
-    );
-    if (summary == null || !mounted) return;
-    final expenses = await _take(
-      await getIt<ListCropExpensesUseCase>()(widget.cycleId),
-    );
-    if (expenses == null || !mounted) return;
-    final harvests = await _take(
-      await getIt<ListHarvestsUseCase>()(widget.cycleId),
-    );
-    if (harvests == null || !mounted) return;
-    _hydrate(cycle);
-    final active = names.items.where((n) => !n.isArchived).toList();
-    final editNames = active.isNotEmpty
-        ? active
-        : names.items.where((n) => n.id == cycle.cropNameId).toList();
-    String? cropLabel;
-    for (final name in names.items) {
-      if (name.id == cycle.cropNameId) {
-        cropLabel = name.name;
-        break;
-      }
-    }
-    setState(() {
-      _cycle = cycle;
-      _summary = summary;
-      _expenses = expenses.items;
-      _harvests = harvests.items;
-      _cropNames = editNames;
-      _cropLabel = cropLabel;
-      _loading = false;
-    });
-  }
-
-  Future<void> _save() async {
+  void _save() {
     final cropNameId = _cropNameId;
     if (cropNameId == null) return;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    final saved = await _take(
-      await getIt<UpdateCropCycleUseCase>()(
-        widget.cycleId,
-        buildCropCycleWriteParams(
+    context.read<CropCycleDetailBloc>().add(
+      CropCycleDetailSaveRequested(
+        cycleId: widget.cycleId,
+        params: buildCropCycleWriteParams(
           cropNameId: cropNameId,
           plantedAt: _plantedAt,
           expectedHarvestAt: _expectedHarvestAt,
@@ -210,11 +191,6 @@ class _CropCycleDetailPageState extends State<CropCycleDetailPage> {
         ),
       ),
     );
-    if (saved != null && mounted) {
-      setState(() => _editing = false);
-      await _load();
-    }
-    if (mounted) setState(() => _saving = false);
   }
 
   Future<void> _archive() async {
@@ -236,12 +212,10 @@ class _CropCycleDetailPageState extends State<CropCycleDetailPage> {
         ],
       ),
     );
-    if (ok != true) return;
-    final archived = await _take(
-      await getIt<ArchiveCropCycleUseCase>()(widget.cycleId),
+    if (ok != true || !mounted) return;
+    context.read<CropCycleDetailBloc>().add(
+      CropCycleDetailArchiveRequested(widget.cycleId),
     );
-    if (archived == null) return;
-    await _load();
   }
 
   void _resetExpenseForm() {
@@ -262,6 +236,7 @@ class _CropCycleDetailPageState extends State<CropCycleDetailPage> {
   }
 
   void _startEditExpense(CropExpenseEntity row) {
+    final blocError = context.read<CropCycleDetailBloc>().state.errorMessage;
     setState(() {
       _editingExpenseId = row.id;
       _spentAt.text = row.spentAt;
@@ -269,10 +244,12 @@ class _CropCycleDetailPageState extends State<CropCycleDetailPage> {
       _expenseAmount.text = row.amount;
       _expenseNote.text = row.note ?? '';
       _error = null;
+      _seenBlocError = blocError;
     });
   }
 
   void _startEditHarvest(HarvestEntity row) {
+    final blocError = context.read<CropCycleDetailBloc>().state.errorMessage;
     setState(() {
       _editingHarvestId = row.id;
       _harvestedAt.text = row.harvestedAt;
@@ -281,35 +258,22 @@ class _CropCycleDetailPageState extends State<CropCycleDetailPage> {
       _saleAmount.text = row.saleAmount ?? '';
       _harvestNote.text = row.note ?? '';
       _error = null;
+      _seenBlocError = blocError;
     });
   }
 
   Future<void> _saveExpense() async {
-    setState(() => _error = null);
     final note = _expenseNote.text.trim();
-    final saved = _editingExpenseId != null
-        ? await _take(
-            await getIt<UpdateCropExpenseUseCase>()(
-              cycleId: widget.cycleId,
-              expenseId: _editingExpenseId!,
-              spentAt: _spentAt.text.trim(),
-              category: _expenseCategory,
-              amount: _expenseAmount.text.trim(),
-              note: note.isEmpty ? null : note,
-            ),
-          )
-        : await _take(
-            await getIt<AddCropExpenseUseCase>()(
-              cycleId: widget.cycleId,
-              spentAt: _spentAt.text.trim(),
-              category: _expenseCategory,
-              amount: _expenseAmount.text.trim(),
-              note: note.isEmpty ? null : note,
-            ),
-          );
-    if (saved == null || !mounted) return;
-    setState(_resetExpenseForm);
-    await _load();
+    context.read<CropCycleDetailBloc>().add(
+      CropCycleExpenseSaveRequested(
+        cycleId: widget.cycleId,
+        expenseId: _editingExpenseId,
+        spentAt: _spentAt.text.trim(),
+        category: _expenseCategory,
+        amount: _expenseAmount.text.trim(),
+        note: note.isEmpty ? null : note,
+      ),
+    );
   }
 
   Future<bool> _confirmDelete(String message) async {
@@ -336,54 +300,49 @@ class _CropCycleDetailPageState extends State<CropCycleDetailPage> {
   Future<void> _deleteExpense(CropExpenseEntity row) async {
     final l10n = AppLocalizations.of(context)!;
     if (!await _confirmDelete(l10n.deleteExpenseConfirm)) return;
-    final deleted = await _take(
-      await getIt<DeleteCropExpenseUseCase>()(widget.cycleId, row.id),
+    if (!mounted) return;
+    context.read<CropCycleDetailBloc>().add(
+      CropCycleExpenseDeleteRequested(
+        cycleId: widget.cycleId,
+        expenseId: row.id,
+      ),
     );
-    if (deleted == null || !mounted) return;
-    if (_editingExpenseId == row.id) setState(_resetExpenseForm);
-    await _load();
   }
 
   Future<void> _saveHarvest() async {
-    setState(() => _error = null);
     final sale = _saleAmount.text.trim();
     final note = _harvestNote.text.trim();
-    final saved = _editingHarvestId != null
-        ? await _take(
-            await getIt<UpdateHarvestUseCase>()(
-              cycleId: widget.cycleId,
-              harvestId: _editingHarvestId!,
-              harvestedAt: _harvestedAt.text.trim(),
-              quantity: _harvestQty.text.trim(),
-              unit: _harvestUnit.text.trim(),
-              saleAmount: sale.isEmpty ? null : sale,
-              note: note.isEmpty ? null : note,
-            ),
-          )
-        : await _take(
-            await getIt<AddHarvestUseCase>()(
-              cycleId: widget.cycleId,
-              harvestedAt: _harvestedAt.text.trim(),
-              quantity: _harvestQty.text.trim(),
-              unit: _harvestUnit.text.trim(),
-              saleAmount: sale.isEmpty ? null : sale,
-              note: note.isEmpty ? null : note,
-            ),
-          );
-    if (saved == null || !mounted) return;
-    setState(_resetHarvestForm);
-    await _load();
+    context.read<CropCycleDetailBloc>().add(
+      CropCycleHarvestSaveRequested(
+        cycleId: widget.cycleId,
+        harvestId: _editingHarvestId,
+        harvestedAt: _harvestedAt.text.trim(),
+        quantity: _harvestQty.text.trim(),
+        unit: _harvestUnit.text.trim(),
+        saleAmount: sale.isEmpty ? null : sale,
+        note: note.isEmpty ? null : note,
+      ),
+    );
   }
 
   Future<void> _deleteHarvest(HarvestEntity row) async {
     final l10n = AppLocalizations.of(context)!;
     if (!await _confirmDelete(l10n.deleteHarvestConfirm)) return;
-    final deleted = await _take(
-      await getIt<DeleteHarvestUseCase>()(widget.cycleId, row.id),
+    if (!mounted) return;
+    context.read<CropCycleDetailBloc>().add(
+      CropCycleHarvestDeleteRequested(
+        cycleId: widget.cycleId,
+        harvestId: row.id,
+      ),
     );
-    if (deleted == null || !mounted) return;
-    if (_editingHarvestId == row.id) setState(_resetHarvestForm);
-    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<CropCycleDetailBloc, CropCycleDetailState>(
+      listener: (context, state) => _consume(state),
+      child: Builder(builder: _buildScreen),
+    );
   }
 
   Widget _actionCell({
@@ -469,8 +428,8 @@ class _CropCycleDetailPageState extends State<CropCycleDetailPage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildScreen(BuildContext context) {
+    _syncFields(context.watch<CropCycleDetailBloc>().state);
     final l10n = AppLocalizations.of(context)!;
     if (_loading) return const LoadingView();
     final cycle = _cycle;

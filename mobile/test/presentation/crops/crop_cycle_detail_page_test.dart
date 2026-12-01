@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/domain/result.dart';
 import 'package:mobile/domain/use_cases/crop/add_crop_expense_use_case.dart';
 import 'package:mobile/domain/use_cases/crop/add_harvest_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/archive_crop_cycle_use_case.dart';
 import 'package:mobile/domain/use_cases/crop/delete_crop_expense_use_case.dart';
 import 'package:mobile/domain/use_cases/crop/delete_harvest_use_case.dart';
 import 'package:mobile/domain/use_cases/crop/get_crop_cycle_summary_use_case.dart';
@@ -10,11 +11,13 @@ import 'package:mobile/domain/use_cases/crop/get_crop_cycle_use_case.dart';
 import 'package:mobile/domain/use_cases/crop/list_crop_expenses_use_case.dart';
 import 'package:mobile/domain/use_cases/crop/list_crop_names_use_case.dart';
 import 'package:mobile/domain/use_cases/crop/list_harvests_use_case.dart';
+import 'package:mobile/domain/use_cases/crop/update_crop_cycle_use_case.dart';
 import 'package:mobile/domain/use_cases/crop/update_crop_expense_use_case.dart';
 import 'package:mobile/domain/use_cases/crop/update_harvest_use_case.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
-import 'package:mobile/presentation/crops/pages/crop_cycle_detail_page.dart';
+import 'package:mobile/presentation/crops/cycles/detail/bloc/crop_cycle_detail_bloc.dart';
+import 'package:mobile/presentation/crops/cycles/detail/crop_cycle_detail_page.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mobile/domain/entities/common/paged_result_entity.dart';
 import 'package:mobile/domain/entities/crop/crop_cycle_entity.dart';
@@ -47,6 +50,10 @@ class _MockAddHarvestUseCase extends Mock implements AddHarvestUseCase {}
 class _MockUpdateHarvestUseCase extends Mock implements UpdateHarvestUseCase {}
 
 class _MockDeleteHarvestUseCase extends Mock implements DeleteHarvestUseCase {}
+
+class _MockUpdateCycle extends Mock implements UpdateCropCycleUseCase {}
+
+class _MockArchiveCycle extends Mock implements ArchiveCropCycleUseCase {}
 
 const _cycleId = 'cycle-1';
 
@@ -189,7 +196,26 @@ void main() {
       ..registerSingleton<DeleteCropExpenseUseCase>(deleteExpense)
       ..registerSingleton<AddHarvestUseCase>(_MockAddHarvestUseCase())
       ..registerSingleton<UpdateHarvestUseCase>(updateHarvest)
-      ..registerSingleton<DeleteHarvestUseCase>(deleteHarvest);
+      ..registerSingleton<DeleteHarvestUseCase>(deleteHarvest)
+      ..registerSingleton<UpdateCropCycleUseCase>(_MockUpdateCycle())
+      ..registerSingleton<ArchiveCropCycleUseCase>(_MockArchiveCycle())
+      ..registerFactory(
+        () => CropCycleDetailBloc(
+          getCropCycleUseCase: getIt<GetCropCycleUseCase>(),
+          listCropNamesUseCase: getIt<ListCropNamesUseCase>(),
+          getCropCycleSummaryUseCase: getIt<GetCropCycleSummaryUseCase>(),
+          listCropExpensesUseCase: getIt<ListCropExpensesUseCase>(),
+          listHarvestsUseCase: getIt<ListHarvestsUseCase>(),
+          updateCropCycleUseCase: getIt<UpdateCropCycleUseCase>(),
+          archiveCropCycleUseCase: getIt<ArchiveCropCycleUseCase>(),
+          addCropExpenseUseCase: getIt<AddCropExpenseUseCase>(),
+          updateCropExpenseUseCase: getIt<UpdateCropExpenseUseCase>(),
+          deleteCropExpenseUseCase: getIt<DeleteCropExpenseUseCase>(),
+          addHarvestUseCase: getIt<AddHarvestUseCase>(),
+          updateHarvestUseCase: getIt<UpdateHarvestUseCase>(),
+          deleteHarvestUseCase: getIt<DeleteHarvestUseCase>(),
+        ),
+      );
   });
 
   tearDown(() async => getIt.reset());
