@@ -29,17 +29,13 @@ class _SignInView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return BlocConsumer<SignInBloc, SignInState>(
-      listenWhen: (previous, current) =>
-          previous.statusEnum != current.statusEnum &&
-          current.statusEnum == SignInStateEnum.success,
+      listenWhen: (_, current) => current.statusEnum == SignInStateEnum.success,
       listener: (context, state) {
         context.read<SessionCubit>().markSignedIn();
         context.go(AppRoutes.dashboard);
       },
       buildWhen: (previous, current) =>
-          previous.statusEnum != current.statusEnum ||
-          previous.errorMessage != current.errorMessage ||
-          previous.errorCode != current.errorCode,
+          previous.statusEnum != current.statusEnum,
       builder: (context, state) {
         final busy = state.statusEnum == SignInStateEnum.loading;
         final errorMessage = state.statusEnum != SignInStateEnum.failed

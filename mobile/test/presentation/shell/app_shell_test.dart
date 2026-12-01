@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mobile/domain/use_cases/auth/sign_in/is_sign_in_use_case.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mobile/domain/result.dart';
-import 'package:mobile/domain/use_cases/auth/auth_usecases.dart';
 import 'package:mobile/domain/use_cases/auth/sign_in/sign_out_use_case.dart';
 import 'package:mobile/infrastructure/router/app_routes.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
@@ -12,7 +12,7 @@ import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/presentation/session/session_cubit.dart';
 import 'package:mobile/presentation/shell/app_shell.dart';
 
-class _MockIsSignedIn extends Mock implements IsSignedIn {}
+class _MockIsSignedIn extends Mock implements IsSignedInUseCase {}
 
 class _MockSignOut extends Mock implements SignOutUseCase {}
 

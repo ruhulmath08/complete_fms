@@ -62,11 +62,3 @@ class UpdateFarmSettings {
   Future<Result<FarmSettingsEntity>> call(String currencyCode) =>
       _repository.updateFarmSettings(currencyCode);
 }
-
-class IsSignedIn {
-  IsSignedIn(this._repository);
-
-  final AuthRepository _repository;
-
-  Future<bool> call() => _repository.isSignedIn;
-}

@@ -34,6 +34,7 @@ import 'package:mobile/domain/repositories/inventory/inventory_repository.dart';
 import 'package:mobile/domain/repositories/ledger/ledger_repository.dart';
 import 'package:mobile/domain/repositories/poultry/poultry_repository.dart';
 import 'package:mobile/domain/use_cases/auth/auth_usecases.dart';
+import 'package:mobile/domain/use_cases/auth/sign_in/is_sign_in_use_case.dart';
 import 'package:mobile/domain/use_cases/auth/sign_in/sign_in_use_case.dart';
 import 'package:mobile/domain/use_cases/auth/sign_in/sign_out_use_case.dart';
 import 'package:mobile/domain/use_cases/cow/cows_usecases.dart';
@@ -105,7 +106,7 @@ void configureDependencies({bool reset = false}) {
     ..registerLazySingleton(() => UpdateProfile(authRepo))
     ..registerLazySingleton(() => GetFarmSettings(authRepo))
     ..registerLazySingleton(() => UpdateFarmSettings(authRepo))
-    ..registerLazySingleton(() => IsSignedIn(authRepo))
+    ..registerLazySingleton(() => IsSignedInUseCase(repository: authRepo))
     ..registerLazySingleton(() => ListCows(cowsRepo))
     ..registerLazySingleton(() => GetCow(cowsRepo))
     ..registerLazySingleton(() => CreateCow(cowsRepo))
@@ -174,6 +175,6 @@ void configureDependencies({bool reset = false}) {
     ..registerLazySingleton(() => LoadingCubit(apiActivity))
     ..registerLazySingleton(() => LocaleCubit())
     ..registerLazySingleton(
-      () => SessionCubit(getIt<IsSignedIn>(), getIt<SignOutUseCase>()),
+      () => SessionCubit(getIt<IsSignedInUseCase>(), getIt<SignOutUseCase>()),
     );
 }
