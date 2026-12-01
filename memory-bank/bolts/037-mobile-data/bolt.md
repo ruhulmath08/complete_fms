@@ -3,17 +3,23 @@ id: 037-mobile-data
 unit: 002-mobile-data
 intent: 006-refactor-app-architecture
 type: simple-construction-bolt
-status: planned
+status: in-progress
 stories:
   - 001-align-auth-cow-poultry-data
   - 002-align-crop-inventory-data
   - 003-align-ledger-dashboard-data
   - 004-limit-repository-and-mapper-edits
 created: '2026-12-01T09:09:00Z'
-started: null
+started: '2026-12-01T09:42:51Z'
 completed: null
-current_stage: null
-stages_completed: []
+current_stage: test
+stages_completed:
+  - name: plan
+    completed: "2026-12-01T09:43:00Z"
+    artifact: implementation-plan.md
+  - name: implement
+    completed: "2026-12-01T09:44:00Z"
+    artifact: implementation-walkthrough.md
 requires_bolts:
   - 036-mobile-domain
 enables_bolts:
@@ -47,8 +53,8 @@ Confirm model and datasource shape for every in-scope domain, and limit reposito
 
 ## Stages
 
-- [ ] **1. Plan**: Pending → `implementation-plan.md`
-- [ ] **2. Implement**: Pending → `implementation-walkthrough.md`
+- [x] **1. Plan**: Pending → `implementation-plan.md`
+- [x] **2. Implement**: Pending → `implementation-walkthrough.md`
 - [ ] **3. Test**: Pending → `test-walkthrough.md`
 
 ## Dependencies
