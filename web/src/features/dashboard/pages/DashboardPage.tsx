@@ -15,6 +15,7 @@ import { ErrorBanner } from "../../../shared/ui/ErrorBanner";
 import { LoadingState } from "../../../shared/ui/LoadingState";
 import { toChartNumber } from "../../../shared/ui/chartNumber";
 import { SeriesChart } from "../../../shared/ui/SeriesChart";
+import { EggProductionChart } from "../components/EggProductionChart";
 
 type PeriodChoice = PeriodKind | "custom";
 
@@ -26,8 +27,6 @@ const PERIODS: { value: PeriodKind; label: string }[] = [
 ];
 
 const CHARTS: { key: DashboardSeriesKey; title: string; color: string }[] = [
-  { key: "egg_production", title: "Egg production", color: "#c4a35a" },
-  { key: "hen_headcount", title: "Hen headcount", color: "#6b4f2a" },
   { key: "milk", title: "Milk", color: "#3b6ea5" },
   { key: "cow_production", title: "Cow production", color: "#2f6a3a" },
   { key: "expenses_cost", title: "Expenses cost", color: "#9b2c2c" },
@@ -133,6 +132,23 @@ export function DashboardPage() {
         {query.isLoading ? <LoadingState message="Loading dashboard…" /> : null}
         {series ? (
           <div className="dashboard-grid">
+            <EggProductionChart
+              title="Egg production"
+              ariaLabel="Egg production chart"
+              quantityLabel="Quantity"
+              eggsLabel="Eggs"
+              emptyMessage="No data for this period."
+              period={period}
+              grain={range.grain}
+              quantity={(series.hen_headcount ?? []).map((point) => ({
+                x: point.bucket_start,
+                y: toChartNumber(point.value),
+              }))}
+              eggs={(series.egg_production ?? []).map((point) => ({
+                x: point.bucket_start,
+                y: toChartNumber(point.value),
+              }))}
+            />
             {CHARTS.map((chart) => (
               <SeriesChart
                 key={chart.key}

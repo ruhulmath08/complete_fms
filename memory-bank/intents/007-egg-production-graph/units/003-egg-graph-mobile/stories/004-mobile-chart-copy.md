@@ -2,11 +2,11 @@
 id: 004-mobile-chart-copy
 unit: 003-egg-graph-mobile
 intent: 007-egg-production-graph
-status: draft
+status: complete
 priority: must
-created: "2026-12-02T12:09:00Z"
+created: '2026-12-02T12:09:00Z'
 assigned_bolt: 044-egg-graph-mobile
-implemented: false
+implemented: true
 ---
 
 # Story: 004-mobile-chart-copy

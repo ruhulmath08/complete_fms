@@ -1616,17 +1616,17 @@ abstract class AppLocalizations {
   /// **'Egg production chart'**
   String get chartEggProductionSemantics;
 
-  /// No description provided for @chartHenHeadcount.
+  /// No description provided for @chartQuantity.
   ///
   /// In en, this message translates to:
-  /// **'Hen headcount'**
-  String get chartHenHeadcount;
+  /// **'Quantity'**
+  String get chartQuantity;
 
-  /// No description provided for @chartHenHeadcountSemantics.
+  /// No description provided for @chartEggs.
   ///
   /// In en, this message translates to:
-  /// **'Hen headcount chart'**
-  String get chartHenHeadcountSemantics;
+  /// **'Eggs'**
+  String get chartEggs;
 
   /// No description provided for @chartMilk.
   ///

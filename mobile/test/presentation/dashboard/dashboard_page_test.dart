@@ -69,7 +69,7 @@ void main() {
     await pumpLocalized(tester, const DashboardPage());
   }
 
-  testWidgets('loads this week (Monday to today, daily) with six charts', (
+  testWidgets('loads this week (Monday to today, daily) with the egg graph', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -85,9 +85,8 @@ void main() {
 
     for (final label in [
       'Egg production chart',
-      'Hen headcount chart',
       'Milk chart',
-      'CowEntity production chart',
+      'Cow production chart',
       'Expenses cost chart',
       'Income chart',
     ]) {
@@ -159,5 +158,7 @@ void main() {
     );
     expect(find.text('ড্যাশবোর্ড'), findsOneWidget);
     expect(find.text('সপ্তাহ'), findsOneWidget);
+    expect(find.text('পরিমাণ'), findsWidgets);
+    expect(find.text('ডিম'), findsWidgets);
   });
 }

@@ -6,6 +6,7 @@ import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/presentation/dashboard/bloc/dashboard_bloc.dart';
+import 'package:mobile/presentation/dashboard/egg_production_chart.dart';
 import 'package:mobile/presentation/shared/widgets/async_state_views.dart';
 import 'package:mobile/presentation/shared/widgets/language_selector.dart';
 import 'package:mobile/presentation/shared/widgets/series_chart.dart';
@@ -135,9 +136,9 @@ class _DashboardViewState extends State<_DashboardView> {
       color: tokens.accent,
     ),
     DashboardSeriesKeyEntity.henHeadcount => (
-      title: l10n.chartHenHeadcount,
-      semantics: l10n.chartHenHeadcountSemantics,
-      color: const Color(0xFF6B4F2A),
+      title: l10n.chartQuantity,
+      semantics: l10n.chartEggProductionSemantics,
+      color: const Color(0xFF3C9A45),
     ),
     DashboardSeriesKeyEntity.milk => (
       title: l10n.chartMilk,
@@ -254,33 +255,69 @@ class _DashboardViewState extends State<_DashboardView> {
               if (state.loading && data == null)
                 const Padding(padding: EdgeInsets.all(24), child: LoadingView())
               else if (data != null)
-                for (final key in DashboardSeriesKeyEntity.values) ...[
-                  Builder(
-                    builder: (context) {
-                      final meta = _chartMeta(l10n, tokens, key);
-                      return SeriesChart(
-                        title: meta.title,
-                        semanticsLabel: meta.semantics,
+                for (final key in DashboardSeriesKeyEntity.values)
+                  if (key != DashboardSeriesKeyEntity.henHeadcount) ...[
+                    if (key == DashboardSeriesKeyEntity.eggProduction)
+                      EggProductionChart(
+                        title: l10n.chartEggProduction,
+                        semanticsLabel: l10n.chartEggProductionSemantics,
+                        quantityLabel: l10n.chartQuantity,
+                        eggsLabel: l10n.chartEggs,
                         emptyMessage: l10n.dashboardChartEmpty,
-                        series: [
-                          ChartSeries(
-                            key: key.apiKey,
-                            label: meta.title,
-                            color: meta.color,
-                            points: [
-                              for (final point in data.pointsFor(key))
-                                ChartPoint(
-                                  point.bucketStart,
-                                  toChartNumber(point.value),
-                                ),
-                            ],
-                          ),
+                        period: _period,
+                        grain: _range.grain,
+                        points: [
+                          for (
+                            var i = 0;
+                            i < data.pointsFor(key).length &&
+                                i <
+                                    data
+                                        .pointsFor(
+                                          DashboardSeriesKeyEntity.henHeadcount,
+                                        )
+                                        .length;
+                            i++
+                          )
+                            EggChartPoint(
+                              data.pointsFor(key)[i].bucketStart,
+                              toChartNumber(
+                                data
+                                    .pointsFor(
+                                      DashboardSeriesKeyEntity.henHeadcount,
+                                    )[i]
+                                    .value,
+                              ),
+                              toChartNumber(data.pointsFor(key)[i].value),
+                            ),
                         ],
-                      );
-                    },
-                  ),
-                  SizedBox(height: tokens.space4),
-                ],
+                      )
+                    else
+                      Builder(
+                        builder: (context) {
+                          final meta = _chartMeta(l10n, tokens, key);
+                          return SeriesChart(
+                            title: meta.title,
+                            semanticsLabel: meta.semantics,
+                            emptyMessage: l10n.dashboardChartEmpty,
+                            series: [
+                              ChartSeries(
+                                key: key.apiKey,
+                                label: meta.title,
+                                color: meta.color,
+                                points: [
+                                  for (final point in data.pointsFor(key))
+                                    ChartPoint(
+                                      point.bucketStart,
+                                      toChartNumber(point.value),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    SizedBox(height: tokens.space4),
+                  ],
               const Divider(height: 32),
               const LanguageSelector(),
             ],

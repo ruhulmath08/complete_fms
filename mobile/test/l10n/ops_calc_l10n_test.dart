@@ -1,3 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/l10n/app_localizations.dart';
@@ -6,7 +9,12 @@ Future<AppLocalizations> _load(WidgetTester tester, String code) async {
   late AppLocalizations l10n;
   await tester.pumpWidget(
     MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: Locale(code),
       home: Builder(
@@ -42,7 +50,6 @@ void main() {
 
     final enCharts = [
       en.chartEggProductionSemantics,
-      en.chartHenHeadcountSemantics,
       en.chartMilkSemantics,
       en.chartCowProductionSemantics,
       en.chartExpensesCostSemantics,
@@ -50,13 +57,15 @@ void main() {
     ];
     final bnCharts = [
       bn.chartEggProductionSemantics,
-      bn.chartHenHeadcountSemantics,
       bn.chartMilkSemantics,
       bn.chartCowProductionSemantics,
       bn.chartExpensesCostSemantics,
       bn.chartIncomeSemantics,
     ];
-    expect(enCharts.toSet().length, 6);
-    expect(bnCharts.toSet().length, 6);
+    expect(enCharts.toSet().length, 5);
+    expect(en.chartQuantity, 'Quantity');
+    expect(bn.chartQuantity, 'পরিমাণ');
+    expect(bn.chartEggs, isNot(en.chartEggs));
+    expect(bnCharts.toSet().length, 5);
   });
 }

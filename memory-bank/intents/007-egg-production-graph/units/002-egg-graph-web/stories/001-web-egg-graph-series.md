@@ -2,11 +2,11 @@
 id: 001-web-egg-graph-series
 unit: 002-egg-graph-web
 intent: 007-egg-production-graph
-status: draft
+status: complete
 priority: must
-created: "2026-12-02T12:09:00Z"
+created: '2026-12-02T12:09:00Z'
 assigned_bolt: 042-egg-graph-web
-implemented: false
+implemented: true
 ---
 
 # Story: 001-web-egg-graph-series

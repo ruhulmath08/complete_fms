@@ -59,7 +59,7 @@ describe("DashboardPage", () => {
     vi.useRealTimers();
   });
 
-  it("loads this week (Monday to today, daily) by default and renders six charts", async () => {
+  it("loads this week (Monday to today, daily) by default and renders the egg graph plus four charts", async () => {
     renderPage();
 
     await waitFor(() => {
@@ -76,7 +76,6 @@ describe("DashboardPage", () => {
 
     for (const name of [
       "Egg production chart",
-      "Hen headcount chart",
       "Milk chart",
       "Cow production chart",
       "Expenses cost chart",
@@ -84,6 +83,10 @@ describe("DashboardPage", () => {
     ]) {
       expect(await screen.findByRole("img", { name })).toBeInTheDocument();
     }
+    expect(screen.queryByRole("img", { name: "Hen headcount chart" })).toBeNull();
+    expect(screen.getByText("Quantity")).toBeInTheDocument();
+    expect(screen.getByText("Eggs")).toBeInTheDocument();
+    expect(screen.getByText("2 Nov")).toBeInTheDocument();
     expect(screen.getByText(/Asia\/Dhaka/)).toBeInTheDocument();
   });
 

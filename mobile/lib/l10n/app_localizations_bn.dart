@@ -795,10 +795,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get chartEggProductionSemantics => 'ডিম উৎপাদন চার্ট';
 
   @override
-  String get chartHenHeadcount => 'মুরগির সংখ্যা';
+  String get chartQuantity => 'পরিমাণ';
 
   @override
-  String get chartHenHeadcountSemantics => 'মুরগির সংখ্যা চার্ট';
+  String get chartEggs => 'ডিম';
 
   @override
   String get chartMilk => 'দুধ';

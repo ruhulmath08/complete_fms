@@ -3,15 +3,24 @@ id: 043-egg-graph-mobile
 unit: 003-egg-graph-mobile
 intent: 007-egg-production-graph
 type: simple-construction-bolt
-status: planned
+status: complete
 stories:
   - 001-mobile-syncfusion-egg-graph
   - 002-mobile-egg-graph-series
-created: "2026-12-02T12:09:00Z"
-started: null
-completed: null
+created: '2026-12-02T12:09:00Z'
+started: '2026-12-02T12:38:00Z'
+completed: '2026-12-02T12:37:20Z'
 current_stage: null
-stages_completed: []
+stages_completed:
+  - name: plan
+    completed: '2026-12-02T12:38:00Z'
+    artifact: implementation-plan.md
+  - name: implement
+    completed: '2026-12-02T12:42:00Z'
+    artifact: implementation-walkthrough.md
+  - name: test
+    completed: '2026-12-02T12:44:00Z'
+    artifact: test-walkthrough.md
 requires_bolts:
   - 041-egg-graph-api
 enables_bolts:
@@ -34,8 +43,8 @@ Add Syncfusion for the mobile Egg production graph and draw Quantity and Eggs on
 
 ## Stories Included
 
-- [ ] **001-mobile-syncfusion-egg-graph**: Syncfusion egg graph - Priority: Must
-- [ ] **002-mobile-egg-graph-series**: Mobile egg graph series - Priority: Must
+- [x] **001-mobile-syncfusion-egg-graph**: Syncfusion egg graph - Priority: Must
+- [x] **002-mobile-egg-graph-series**: Mobile egg graph series - Priority: Must
 
 ## Bolt Type
 
@@ -44,9 +53,9 @@ Add Syncfusion for the mobile Egg production graph and draw Quantity and Eggs on
 
 ## Stages
 
-- [ ] **1. Plan** → `implementation-plan.md`
-- [ ] **2. Implement** → `implementation-walkthrough.md`
-- [ ] **3. Test** → `test-walkthrough.md`
+- [x] **1. Plan** → `implementation-plan.md`
+- [x] **2. Implement** → `implementation-walkthrough.md`
+- [x] **3. Test** → `test-walkthrough.md`
 
 ## Dependencies
 
@@ -61,11 +70,11 @@ Add Syncfusion for the mobile Egg production graph and draw Quantity and Eggs on
 
 ## Success Criteria
 
-- [ ] The egg graph is a Syncfusion Cartesian chart
-- [ ] Quantity is a green area and Eggs is a red line, with a legend and dashed vertical grid
-- [ ] The Hen headcount chart is gone
-- [ ] Ledger and the other Dashboard charts still use `SeriesChart`
-- [ ] The dashboard Bloc still performs one aggregates load
+- [x] The egg graph is a Syncfusion Cartesian chart
+- [x] Quantity is a green area and Eggs is a red line, with a legend and dashed vertical grid
+- [x] The Hen headcount chart is gone
+- [x] Ledger and the other Dashboard charts still use `SeriesChart`
+- [x] The dashboard Bloc still performs one aggregates load
 
 ## Notes
 

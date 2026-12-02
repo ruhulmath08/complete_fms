@@ -797,10 +797,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartEggProductionSemantics => 'Egg production chart';
 
   @override
-  String get chartHenHeadcount => 'Hen headcount';
+  String get chartQuantity => 'Quantity';
 
   @override
-  String get chartHenHeadcountSemantics => 'Hen headcount chart';
+  String get chartEggs => 'Eggs';
 
   @override
   String get chartMilk => 'Milk';

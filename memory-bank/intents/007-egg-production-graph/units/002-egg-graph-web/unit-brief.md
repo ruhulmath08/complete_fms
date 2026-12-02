@@ -2,9 +2,9 @@
 unit: 002-egg-graph-web
 intent: 007-egg-production-graph
 phase: inception
-status: draft
-created: "2026-12-02T12:09:00Z"
-updated: "2026-12-02T12:09:00Z"
+status: complete
+created: '2026-12-02T12:09:00Z'
+updated: '2026-12-02T12:09:00Z'
 unit_type: web
 default_bolt_type: simple-construction-bolt
 ---

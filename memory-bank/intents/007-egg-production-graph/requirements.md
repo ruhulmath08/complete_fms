@@ -1,9 +1,9 @@
 ---
 intent: 007-egg-production-graph
 phase: inception
-status: inception-complete
-created: "2026-12-02T11:37:00Z"
-updated: "2026-12-02T12:15:00Z"
+status: complete
+created: '2026-12-02T11:37:00Z'
+updated: '2026-12-02T12:15:00Z'
 type: enhancement
 ---
 

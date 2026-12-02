@@ -3,16 +3,25 @@ id: 042-egg-graph-web
 unit: 002-egg-graph-web
 intent: 007-egg-production-graph
 type: simple-construction-bolt
-status: planned
+status: complete
 stories:
   - 001-web-egg-graph-series
   - 002-web-y-axis-range
   - 003-web-x-axis-labels
-created: "2026-12-02T12:09:00Z"
-started: null
-completed: null
+created: '2026-12-02T12:09:00Z'
+started: '2026-12-02T12:31:00Z'
+completed: '2026-12-02T12:37:20Z'
 current_stage: null
-stages_completed: []
+stages_completed:
+  - name: plan
+    completed: '2026-12-02T12:32:00Z'
+    artifact: implementation-plan.md
+  - name: implement
+    completed: '2026-12-02T12:36:00Z'
+    artifact: implementation-walkthrough.md
+  - name: test
+    completed: '2026-12-02T12:37:00Z'
+    artifact: test-walkthrough.md
 requires_bolts:
   - 041-egg-graph-api
 enables_bolts: []
@@ -34,9 +43,9 @@ Draw Quantity and Eggs on the web Egg production graph, apply the ±10 Y-axis an
 
 ## Stories Included
 
-- [ ] **001-web-egg-graph-series**: Web egg graph series - Priority: Must
-- [ ] **002-web-y-axis-range**: Web Y-axis range - Priority: Must
-- [ ] **003-web-x-axis-labels**: Web X-axis labels - Priority: Must
+- [x] **001-web-egg-graph-series**: Web egg graph series - Priority: Must
+- [x] **002-web-y-axis-range**: Web Y-axis range - Priority: Must
+- [x] **003-web-x-axis-labels**: Web X-axis labels - Priority: Must
 
 ## Bolt Type
 
@@ -45,9 +54,9 @@ Draw Quantity and Eggs on the web Egg production graph, apply the ±10 Y-axis an
 
 ## Stages
 
-- [ ] **1. Plan** → `implementation-plan.md`
-- [ ] **2. Implement** → `implementation-walkthrough.md`
-- [ ] **3. Test** → `test-walkthrough.md`
+- [x] **1. Plan** → `implementation-plan.md`
+- [x] **2. Implement** → `implementation-walkthrough.md`
+- [x] **3. Test** → `test-walkthrough.md`
 
 ## Dependencies
 
@@ -62,11 +71,11 @@ Draw Quantity and Eggs on the web Egg production graph, apply the ±10 Y-axis an
 
 ## Success Criteria
 
-- [ ] The egg graph shows Quantity and Eggs, and Hen headcount is gone
-- [ ] A flat 100 draws an axis from 90 to 110
-- [ ] Year labels use `Jan`, `Feb`, `March`, `Apr`, and the rest of the approved set
-- [ ] No chart package is added to the web app
-- [ ] The other Dashboard charts still render
+- [x] The egg graph shows Quantity and Eggs, and Hen headcount is gone
+- [x] A flat 100 draws an axis from 90 to 110
+- [x] Year labels use `Jan`, `Feb`, `March`, `Apr`, and the rest of the approved set
+- [x] No chart package is added to the web app
+- [x] The other Dashboard charts still render
 
 ## Notes
 

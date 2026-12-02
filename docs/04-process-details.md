@@ -1,6 +1,6 @@
 # Process Details
 
-This note records Inception for intent `007-egg-production-graph`, then Construction of bolt `041-egg-graph-api`. Each approved construction stage is committed and pushed before the next stage starts.
+This note records Inception for intent `007-egg-production-graph`, then Construction through the API, web, and mobile bolts. Each approved construction stage is committed and pushed before the next stage starts.
 
 ## 1. Intent creation
 
@@ -161,4 +161,24 @@ Stage 5 adds `tests/integration/test_dashboard_api.py::test_dashboard_hen_headco
 
 `python3 -m pytest` in `backend/` passed 65 tests. Coverage was not measured because `pytest-cov` is not installed. The report is `memory-bank/bolts/041-egg-graph-api/ddd-03-test-report.md`.
 
-Reply `1` to approve the tests. The completion script then marks bolt `041-egg-graph-api` and unit `001-egg-graph-api` complete. The web and mobile bolts stay planned.
+The completion script marked bolt `041-egg-graph-api` and unit `001-egg-graph-api` complete. The web and mobile bolts were still planned at that point.
+
+## 10. Web egg graph
+
+Bolt `042-egg-graph-web` is a simple construction bolt: plan, implement, test.
+
+The Dashboard keeps one request. Egg production is now one graph: a green Quantity area from `hen_headcount` and a red Eggs line from `egg_production`, with markers, a legend, and dashed vertical grid lines. The Hen headcount chart is gone. Milk, cow production, expenses, income, and the ledger stay on the shared line chart. No chart package was added.
+
+The shared Y-axis is the smallest plotted value minus 10, floored at 0, through the largest plus 10. A flat 100 is 90 to 110. Day and week labels are calendar dates such as `2 Dec`. The month period labels every other day of the month. The year period, and a custom range on month grain, uses `Jan`, `Feb`, `March`, `Apr`, and the rest of that set.
+
+`npm test -- --run src/features/dashboard` passed 7 tests. The completion script marks bolt `042-egg-graph-web` and unit `002-egg-graph-web` complete.
+
+## 11. Mobile egg graph
+
+Bolts `043-egg-graph-mobile` and `044-egg-graph-mobile` are simple construction bolts. Copy and axes landed with the chart.
+
+`syncfusion_flutter_charts` 35.2.15 draws only this graph. Quantity is a green area, Eggs is a red line, the legend sits under the plot, the vertical grid is dashed, and there is no horizontal major grid. The other Dashboard charts and the ledger stay on `SeriesChart`. The page still loads aggregates through the dashboard Bloc.
+
+English labels match the web rules, including `March`. Bengali day and month labels use the Bengali locale. The legend is Quantity / Eggs and পরিমাণ / ডিম. The Hen headcount strings are removed.
+
+`flutter test test/presentation/dashboard test/l10n/ops_calc_l10n_test.dart` passed. The test app now uses the same Material and Cupertino localization delegates as the running app, so Bangla screens can resolve those widgets. The completion script marks bolts `043-egg-graph-mobile` and `044-egg-graph-mobile`, unit `003-egg-graph-mobile`, and intent `007-egg-production-graph` complete.
