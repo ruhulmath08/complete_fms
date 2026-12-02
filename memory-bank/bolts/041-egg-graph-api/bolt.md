@@ -10,7 +10,7 @@ stories:
 created: "2026-12-02T12:09:00Z"
 started: "2026-12-02T12:18:00Z"
 completed: null
-current_stage: implement
+current_stage: test
 stages_completed:
   - name: domain-model
     completed: "2026-12-02T12:21:00Z"
@@ -21,6 +21,9 @@ stages_completed:
   - name: adr-analysis
     completed: "2026-12-02T12:26:00Z"
     artifact: null
+  - name: implement
+    completed: "2026-12-02T12:27:00Z"
+    artifact: implementation-walkthrough.md
 requires_bolts: []
 enables_bolts:
   - 042-egg-graph-web
@@ -55,8 +58,8 @@ Change dashboard `hen_headcount` to the current laying-bird snapshot and prove e
 - ✅ **1. Domain model** → `ddd-01-domain-model.md`
 - ✅ **2. Technical design** → `ddd-02-technical-design.md`
 - ✅ **3. ADR analysis** → skipped, no ADR
-- ⏳ **4. Implement** → `implementation-walkthrough.md`
-- [ ] **5. Test report** → `ddd-03-test-report.md`
+- ✅ **4. Implement** → `implementation-walkthrough.md`
+- ⏳ **5. Test report** → `ddd-03-test-report.md`
 
 ## Dependencies
 

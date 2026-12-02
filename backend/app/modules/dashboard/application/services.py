@@ -21,6 +21,7 @@ from app.modules.auth.application.services import AuthService
 from app.modules.cows.infrastructure.models import CowModel, MilkProductionModel
 from app.modules.income_expenses.domain.rules import EntryType, validate_date_range
 from app.modules.income_expenses.infrastructure.models import LedgerEntryModel
+from app.modules.poultry.domain.rules import EGG_ELIGIBLE_TYPES
 from app.modules.poultry.infrastructure.models import (
     EggProductionModel,
     PoultryGroupModel,
@@ -50,7 +51,7 @@ class DashboardAggregateService:
 
         egg = self._sum_egg(owner_id, from_date, to_date, grain_value, tz, starts)
         milk = self._sum_milk(owner_id, from_date, to_date, grain_value, tz, starts)
-        hen = self._hen_headcount(owner_id, starts)
+        hen = self._laying_bird_quantity(owner_id, starts)
         cows = self._cow_headcount(owner_id, starts)
         income, expenses = self._ledger_sums(
             owner_id, from_date, to_date, grain_value, starts
@@ -133,13 +134,20 @@ class DashboardAggregateService:
                 values[bucket] += Decimal(quantity or 0)
         return values
 
-    def _hen_headcount(
+    def _laying_bird_quantity(
         self, owner_id: UUID, starts: list[date]
     ) -> dict[date, Decimal]:
+        """Current duck, layer, and local birds, copied onto every bucket.
+
+        Broilers and archived groups are excluded. The response key stays
+        ``hen_headcount``.
+        """
+        laying_types = [member.value for member in EGG_ELIGIBLE_TYPES]
         total = self.db.scalar(
             select(func.coalesce(func.sum(PoultryGroupModel.bird_count), 0)).where(
                 PoultryGroupModel.owner_id == owner_id,
                 PoultryGroupModel.is_archived.is_(False),
+                PoultryGroupModel.poultry_type.in_(laying_types),
             )
         )
         value = Decimal(total or 0)

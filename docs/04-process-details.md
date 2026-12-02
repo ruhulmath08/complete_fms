@@ -148,3 +148,9 @@ Reply `1` to approve the design. That approval is the commit that records stages
 Stage 3 compared the design with the project standards. The change is a filter on the existing dashboard aggregate: same route, same series key, no new library, and no change to owner scope. No ADR file was created, and the decision index was left unchanged.
 
 Reply `1` to accept the skip. That approval is committed before implementation starts.
+
+## 8. Implement
+
+Stage 4 changes `DashboardAggregateService` in `backend/app/modules/dashboard/application/services.py`. `series.hen_headcount` is the current count of non-archived duck, layer, and local birds, copied onto every bucket. Broilers and archived groups are excluded. The route, the series key, and the egg sum stay the same.
+
+The walkthrough is `memory-bank/bolts/041-egg-graph-api/implementation-walkthrough.md`. Reply `1` to approve the code. That approval is committed before the tests run.
