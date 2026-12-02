@@ -1,0 +1,69 @@
+---
+id: 044-egg-graph-mobile
+unit: 003-egg-graph-mobile
+intent: 007-egg-production-graph
+type: simple-construction-bolt
+status: planned
+stories:
+  - 004-mobile-chart-copy
+  - 003-mobile-axes
+created: "2026-12-02T12:09:00Z"
+started: null
+completed: null
+current_stage: null
+stages_completed: []
+requires_bolts:
+  - 043-egg-graph-mobile
+enables_bolts: []
+requires_units: []
+blocks: true
+complexity:
+  avg_complexity: 2
+  avg_uncertainty: 1
+  max_dependencies: 2
+  testing_scope: 2
+---
+
+# Bolt: 044-egg-graph-mobile
+
+## Objective
+
+Add English and Bengali egg-graph copy, then apply the ±10 Y-axis and the period date labels on the mobile chart.
+
+## Stories Included
+
+- [ ] **004-mobile-chart-copy**: Mobile chart copy - Priority: Must
+- [ ] **003-mobile-axes**: Mobile axes - Priority: Must
+
+## Bolt Type
+
+**Type**: simple-construction-bolt
+**Definition**: `.specsmd/aidlc/templates/construction/bolt-types/simple-construction-bolt.md`
+
+## Stages
+
+- [ ] **1. Plan** → `implementation-plan.md`
+- [ ] **2. Implement** → `implementation-walkthrough.md`
+- [ ] **3. Test** → `test-walkthrough.md`
+
+## Dependencies
+
+### Requires
+
+- 043-egg-graph-mobile
+
+### Enables
+
+- None
+
+## Success Criteria
+
+- [ ] Quantity and Eggs exist in English and Bengali
+- [ ] A flat 100 draws an axis from 90 to 110
+- [ ] English year labels use the approved month names, including `March`
+- [ ] Bengali day and month labels follow the Bengali locale
+- [ ] Future dates stay blocked
+
+## Notes
+
+Do copy before the axis story so the legend and locale labels exist when the axis tests run. This bolt does not wait for the web bolt.

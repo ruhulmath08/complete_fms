@@ -2,9 +2,9 @@
 
 ## Overview
 
-- **Total stories**: 82
-- **Generated**: 82
-- **Last updated**: 2026-12-01T09:09:00Z
+- **Total stories**: 91
+- **Generated**: 91
+- **Last updated**: 2026-12-02T12:09:00Z
 
 ---
 
@@ -597,10 +597,75 @@
 **Priority**: must
 **Path**: `memory-bank/intents/006-refactor-app-architecture/units/003-mobile-presentation/stories/009-preserve-routes-copy-and-shell.md`
 
+### 007-egg-production-graph
+
+### 001-laying-bird-quantity.md ✅ GENERATED
+
+**Title**: Laying-bird quantity
+**Unit**: `001-egg-graph-api`
+**Priority**: must
+**Path**: `memory-bank/intents/007-egg-production-graph/units/001-egg-graph-api/stories/001-laying-bird-quantity.md`
+
+### 002-egg-series-and-owner-scope.md ✅ GENERATED
+
+**Title**: Egg series and owner scope
+**Unit**: `001-egg-graph-api`
+**Priority**: must
+**Path**: `memory-bank/intents/007-egg-production-graph/units/001-egg-graph-api/stories/002-egg-series-and-owner-scope.md`
+
+### 001-web-egg-graph-series.md ✅ GENERATED
+
+**Title**: Web egg graph series
+**Unit**: `002-egg-graph-web`
+**Priority**: must
+**Path**: `memory-bank/intents/007-egg-production-graph/units/002-egg-graph-web/stories/001-web-egg-graph-series.md`
+
+### 002-web-y-axis-range.md ✅ GENERATED
+
+**Title**: Web Y-axis range
+**Unit**: `002-egg-graph-web`
+**Priority**: must
+**Path**: `memory-bank/intents/007-egg-production-graph/units/002-egg-graph-web/stories/002-web-y-axis-range.md`
+
+### 003-web-x-axis-labels.md ✅ GENERATED
+
+**Title**: Web X-axis labels
+**Unit**: `002-egg-graph-web`
+**Priority**: must
+**Path**: `memory-bank/intents/007-egg-production-graph/units/002-egg-graph-web/stories/003-web-x-axis-labels.md`
+
+### 001-mobile-syncfusion-egg-graph.md ✅ GENERATED
+
+**Title**: Syncfusion egg graph
+**Unit**: `003-egg-graph-mobile`
+**Priority**: must
+**Path**: `memory-bank/intents/007-egg-production-graph/units/003-egg-graph-mobile/stories/001-mobile-syncfusion-egg-graph.md`
+
+### 002-mobile-egg-graph-series.md ✅ GENERATED
+
+**Title**: Mobile egg graph series
+**Unit**: `003-egg-graph-mobile`
+**Priority**: must
+**Path**: `memory-bank/intents/007-egg-production-graph/units/003-egg-graph-mobile/stories/002-mobile-egg-graph-series.md`
+
+### 003-mobile-axes.md ✅ GENERATED
+
+**Title**: Mobile axes
+**Unit**: `003-egg-graph-mobile`
+**Priority**: must
+**Path**: `memory-bank/intents/007-egg-production-graph/units/003-egg-graph-mobile/stories/003-mobile-axes.md`
+
+### 004-mobile-chart-copy.md ✅ GENERATED
+
+**Title**: Mobile chart copy
+**Unit**: `003-egg-graph-mobile`
+**Priority**: must
+**Path**: `memory-bank/intents/007-egg-production-graph/units/003-egg-graph-mobile/stories/004-mobile-chart-copy.md`
+
 ## Stories by Status
 
 - **Planned**: 0
-- **Generated**: 82
+- **Generated**: 91
 - **In Progress**: 0
 - **Completed**: 0
 
@@ -644,3 +709,7 @@
 - `038-mobile-presentation` (simple-construction-bolt): 001-auth-pages-bloc, 002-cow-pages-bloc, 003-poultry-pages-bloc
 - `039-mobile-presentation` (simple-construction-bolt): 004-crop-name-pages-bloc, 005-crop-cycle-pages-bloc, 006-inventory-pages-bloc
 - `040-mobile-presentation` (simple-construction-bolt): 007-ledger-pages-bloc, 008-dashboard-page-bloc, 009-preserve-routes-copy-and-shell
+- `041-egg-graph-api` (ddd-construction-bolt): 001-laying-bird-quantity, 002-egg-series-and-owner-scope
+- `042-egg-graph-web` (simple-construction-bolt): 001-web-egg-graph-series, 002-web-y-axis-range, 003-web-x-axis-labels
+- `043-egg-graph-mobile` (simple-construction-bolt): 001-mobile-syncfusion-egg-graph, 002-mobile-egg-graph-series
+- `044-egg-graph-mobile` (simple-construction-bolt): 004-mobile-chart-copy, 003-mobile-axes
