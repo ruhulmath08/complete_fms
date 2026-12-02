@@ -4,11 +4,11 @@ Single-farm, single-owner record keeping for livestock, crops, inventory, and mo
 
 ## Packages
 
-| Package | Role | Docs |
-| ------- | ---- | ---- |
+| Package                | Role                     | Docs                                     |
+| ---------------------- | ------------------------ | ---------------------------------------- |
 | [`backend/`](backend/) | FastAPI + PostgreSQL API | [`backend/README.md`](backend/README.md) |
-| [`web/`](web/) | React (Vite) SPA | [`web/README.md`](web/README.md) |
-| [`mobile/`](mobile/) | Flutter app (EN/BN) | [`mobile/README.md`](mobile/README.md) |
+| [`web/`](web/)         | React (Vite) SPA         | [`web/README.md`](web/README.md)         |
+| [`mobile/`](mobile/)   | Flutter app (EN/BN)      | [`mobile/README.md`](mobile/README.md)   |
 
 ## Features
 
@@ -40,4 +40,4 @@ OpenAPI: `http://localhost:8000/docs`
 ## Further reading
 
 - Standards & conventions: [`memory-bank/standards/`](memory-bank/standards/)
-- Cursor Spaces setup notes: [docs/01-install-spaces.md](docs/01-install-spaces.md), [docs/02-start-working.md](docs/02-start-working.md)
+- Cursor Spaces setup notes: [docs/01-install-spaces.md](docs/01-install-spaces.md), [docs/02-start-working.md](docs/02-start-working.md), [docs/03-add-or-update-work.md](docs/03-add-or-update-work.md)

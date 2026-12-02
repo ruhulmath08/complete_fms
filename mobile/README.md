@@ -56,7 +56,7 @@ lib/
     repositories/{domain}/   # abstract repositories
     use_cases/{domain}/      # one action class per use case
     failures.dart            # Failure
-    result.dart              # Result / Success / Err (auth)
+    result.dart              # Result / Success / Err
   data/
     models/{domain}/         # *Model JSON DTOs + fromJson
     mappers/{domain}/        # Model → Entity
@@ -69,13 +69,13 @@ lib/
   l10n/                      # English and Bangla ARB / generated localizations
 ```
 
-Request path: API JSON → `*Model` → mapper → `*Entity` → repository → use case → page.
+Request path: page → Bloc → use case (`Result`) → repository → mapper → `*Entity`. API JSON becomes a `*Model` before the mapper.
 
-`ApiClient` is the only HTTP entry. Interceptors run in order: connectivity, Bearer token plus one shared refresh, retry, then a debug JSON log. It throws `Failure` instead of `DioException`. Auth repositories wrap that in `safeApiCall` and return `Result`. Other domains let `Failure` reach the page.
+`ApiClient` is the only HTTP entry. Interceptors run in order: connectivity, Bearer token plus one shared refresh, retry, then a debug JSON log. It throws `Failure` instead of `DioException`. Auth repositories wrap that in `safeApiCall` and return `Result`. Other repositories let `Failure` through; their use cases catch it and return `Result`.
 
 Widgets come from `package:material_ui/material_ui.dart` and `package:cupertino_ui/cupertino_ui.dart`. Theme tokens stay Material 3 (`AppTheme` / `AppTokens`).
 
-App-wide state is `SessionCubit`, `LocaleCubit`, and `LoadingCubit` (write requests drive the farm loading overlay). Sign-in is `SignInBloc`. List, detail, and create pages call use cases from GetIt.
+App-wide state is `SessionCubit`, `LocaleCubit`, and `LoadingCubit` (write requests drive the farm loading overlay). Each page, including sign-in, is a Bloc loaded from GetIt. Pages send events to that Bloc and do not call use cases.
 
 Folder rules for new features: [`../memory-bank/standards/coding-standards.md`](../memory-bank/standards/coding-standards.md).
 

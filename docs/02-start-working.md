@@ -1,6 +1,6 @@
 # Start Working with Spaces.md (AI-DLC)
 
-This guide walks through the **Farm Management System** (`complete_fms`) using Spaces (`specsmd`) and the AI-DLC agents. It reflects the full path taken across intents `001`–`005` (bolts `001`–`034`): first-release domains, design refresh, production UX, poultry history actions, and Dashboard / ops-calc.
+This guide walks through the **Farm Management System** (`complete_fms`) using Spaces (`specsmd`) and the AI-DLC agents. It reflects the full path taken across intents `001`–`005` (bolts `001`–`034`): first-release domains, design refresh, production UX, poultry history actions, and Dashboard / ops-calc. Intent `006` (bolts `035`–`040`) later refactored the Flutter app onto the sign-in architecture; that work is sealed. To open the next intent, see [03-add-or-update-work.md](./03-add-or-update-work.md).
 
 Package runbooks: [root README](../README.md), [backend](../backend/README.md), [web](../web/README.md), [mobile](../mobile/README.md).
 
@@ -27,7 +27,8 @@ complete_fms/
 ├── mobile/           # Flutter Clean Architecture (EN/BN)
 ├── docs/
 │   ├── 01-install-spaces.md
-│   └── 02-start-working.md
+│   ├── 02-start-working.md
+│   └── 03-add-or-update-work.md
 ├── memory-bank/      # Standards, intents, bolts, local ops notes
 ├── specs/
 │   ├── 00-product-brief.md
@@ -36,7 +37,7 @@ complete_fms/
 └── specs.md
 ```
 
-> The exact layout can vary. Specs may live in `specs/` or a single `specs.md`. Install Spaces first: see [01-install-spaces.md](./01-install-spaces.md).
+> The exact layout can vary. Specs may live in `specs/` or a single `specs.md`. Install Spaces first: see [01-install-spaces.md](./01-install-spaces.md). To add or update work after the sealed intents, see [03-add-or-update-work.md](./03-add-or-update-work.md).
 
 ---
 
@@ -95,18 +96,19 @@ Typical Inception skills:
 
 ```text
 memory-bank/
-├── bolts/                          # Bolt instances (001…034)
+├── bolts/                          # Bolt instances (001…040)
 ├── intents/
 │   ├── 001-farm-management-first-release/
 │   ├── 002-design-system-refresh/
 │   ├── 003-update-api-web-and-mobile-design/
 │   ├── 004-poultry-history-actions-and-table-polish/
-│   └── 005-resolve-operations-and-calculations-issue/
-│       ├── units/
-│       ├── inception-log.md
-│       ├── requirements.md
-│       ├── system-context.md
-│       └── units.md
+│   ├── 005-resolve-operations-and-calculations-issue/
+│   │   ├── units/
+│   │   ├── inception-log.md
+│   │   ├── requirements.md
+│   │   ├── system-context.md
+│   │   └── units.md
+│   └── 006-refactor-app-architecture/
 ├── operations/                     # Local build/deploy notes when started
 ├── standards/                      # tech-stack, coding-standards, UX, API, …
 └── …
@@ -121,6 +123,7 @@ memory-bank/
 | `003-update-api-web-and-mobile-design`          | Production-ready UX: universal tables, totals, Action edit/delete, mobile drawer           | `024`–`028` |
 | `004-poultry-history-actions-and-table-polish`  | Poultry egg/feeding PATCH/DELETE + UI; history column `#` → **No.**                        | `029`–`031` |
 | `005-resolve-operations-and-calculations-issue` | Crop history Action, fertilizer stock table, ledger graph, **Dashboard**                   | `032`–`034` |
+| `006-refactor-app-architecture`                 | Flutter-only: one use case per file returning `Result`; pages on sign-in-shaped Blocs      | `035`–`040` |
 
 ### Units and bolt map — intent `001`
 
@@ -133,7 +136,7 @@ memory-bank/
 | `005-inventory`         | `013`–`015` | Inventory API, web, mobile      |
 | `006-income-expenses`   | `016`–`018` | General ledger API, web, mobile |
 
-### Units and bolt map — intents `002`–`005` (layer slices)
+### Units and bolt map — intents `002`–`006` (layer slices)
 
 | Intent | Units                                                                              | Bolts                           |
 | ------ | ---------------------------------------------------------------------------------- | ------------------------------- |
@@ -141,8 +144,9 @@ memory-bank/
 | `003`  | `001-design-api`, `002-design-web`, `003-design-mobile`                            | `024`; `025`–`026`; `027`–`028` |
 | `004`  | `001-poultry-actions-api`, `002-poultry-actions-web`, `003-poultry-actions-mobile` | `029`; `030`; `031`             |
 | `005`  | `001-ops-calc-api`, `002-ops-calc-web`, `003-ops-calc-mobile`                      | `032`; `033`; `034`             |
+| `006`  | `001-mobile-domain`, `002-mobile-data`, `003-mobile-presentation`                 | `035`–`036`; `037`; `038`–`040` |
 
-Within each enhancement, order stayed **API → web → mobile**. Hosting / Docker / object storage stayed **out of Construction** (deferred to Operations).
+Within each enhancement that touched every client, order stayed **API → web → mobile**. Intent `006` was mobile only, in the order domain → data → presentation. Hosting / Docker / object storage stayed **out of Construction** (deferred to Operations).
 
 ---
 
@@ -181,7 +185,9 @@ At each stage checkpoint, **approve** (or request changes) before the agent adva
 **Intent `004` — poultry actions + No. column** — bolts `029`–`031`  
 **Intent `005` — ops/calc + Dashboard** — bolts `032`–`034`
 
-**Result:** all **34 bolts** are **complete**. Code lives under `backend/`, `web/`, and `mobile/`; bolt artifacts live under `memory-bank/bolts/{bolt-id}/`.
+**Intent `006` — mobile architecture** — bolts `035`–`040` (domain, then data, then presentation). API and web were unchanged.
+
+**Result:** all **40 bolts** are **complete**. Code lives under `backend/`, `web/`, and `mobile/`; bolt artifacts live under `memory-bank/bolts/{bolt-id}/`.
 
 Useful local checks during Construction:
 
@@ -208,7 +214,7 @@ python scripts/seed_demo_data.py          # or --reset
 
 ## 6. Working with the `operations-agent` (next)
 
-Product Construction for intents `001`–`005` is finished. **Production-oriented Operations is still the next major phase.**
+Product Construction for intents `001`–`006` is finished. **Production-oriented Operations is still the next major phase.** Feature work after `006` is a new intent; see [03-add-or-update-work.md](./03-add-or-update-work.md).
 
 ```text
 /specsmd-operations-agent build-deploy-verify-monitor
@@ -230,8 +236,8 @@ Local-only notes already exist under `memory-bank/operations/` for some intents 
 
 | Phase        | Status                                                        |
 | ------------ | ------------------------------------------------------------- |
-| Inception    | Complete for intents `001`–`005`                              |
-| Construction | Complete (bolts `001`–`034`)                                  |
+| Inception    | Complete for intents `001`–`006`                              |
+| Construction | Complete (bolts `001`–`040`)                                  |
 | Operations   | **Not started** for production — invoke operations-agent next |
 
 ### Code surfaces delivered
