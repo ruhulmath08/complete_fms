@@ -3,27 +3,30 @@ id: 041-egg-graph-api
 unit: 001-egg-graph-api
 intent: 007-egg-production-graph
 type: ddd-construction-bolt
-status: in-progress
+status: complete
 stories:
   - 001-laying-bird-quantity
   - 002-egg-series-and-owner-scope
-created: "2026-12-02T12:09:00Z"
-started: "2026-12-02T12:18:00Z"
-completed: null
-current_stage: test
+created: '2026-12-02T12:09:00Z'
+started: '2026-12-02T12:18:00Z'
+completed: '2026-12-02T12:30:25Z'
+current_stage: null
 stages_completed:
   - name: domain-model
-    completed: "2026-12-02T12:21:00Z"
+    completed: '2026-12-02T12:21:00Z'
     artifact: ddd-01-domain-model.md
   - name: design
-    completed: "2026-12-02T12:24:00Z"
+    completed: '2026-12-02T12:24:00Z'
     artifact: ddd-02-technical-design.md
   - name: adr-analysis
-    completed: "2026-12-02T12:26:00Z"
+    completed: '2026-12-02T12:26:00Z'
     artifact: null
   - name: implement
-    completed: "2026-12-02T12:27:00Z"
+    completed: '2026-12-02T12:27:00Z'
     artifact: implementation-walkthrough.md
+  - name: test
+    completed: '2026-12-02T12:29:00Z'
+    artifact: ddd-03-test-report.md
 requires_bolts: []
 enables_bolts:
   - 042-egg-graph-web
@@ -59,7 +62,7 @@ Change dashboard `hen_headcount` to the current laying-bird snapshot and prove e
 - ✅ **2. Technical design** → `ddd-02-technical-design.md`
 - ✅ **3. ADR analysis** → skipped, no ADR
 - ✅ **4. Implement** → `implementation-walkthrough.md`
-- ⏳ **5. Test report** → `ddd-03-test-report.md`
+- ✅ **5. Test report** → `ddd-03-test-report.md`
 
 ## Dependencies
 

@@ -2,11 +2,11 @@
 id: 002-egg-series-and-owner-scope
 unit: 001-egg-graph-api
 intent: 007-egg-production-graph
-status: draft
+status: complete
 priority: must
-created: "2026-12-02T12:09:00Z"
+created: '2026-12-02T12:09:00Z'
 assigned_bolt: 041-egg-graph-api
-implemented: false
+implemented: true
 ---
 
 # Story: 002-egg-series-and-owner-scope

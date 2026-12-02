@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import io
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
 
@@ -82,6 +83,123 @@ def test_dashboard_aggregates_and_future_date_rejected(
     )
     assert future.status_code == 422
     assert future.json()["code"] == "FUTURE_DATE_NOT_ALLOWED"
+
+
+def _create_group(
+    client: TestClient,
+    headers: dict[str, str],
+    *,
+    poultry_type: str,
+    name: str,
+    bird_count: int,
+) -> dict:
+    response = client.post(
+        "/api/v1/poultry-groups",
+        headers=headers,
+        json={
+            "poultry_type": poultry_type,
+            "name": name,
+            "bird_count": bird_count,
+            "acquired_by": "born_on_farm",
+        },
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def test_dashboard_hen_headcount_is_laying_bird_snapshot(
+    client: TestClient, sample_image: tuple[str, io.BytesIO, str]
+) -> None:
+    headers = _auth_headers(client, sample_image)
+    layer = _create_group(
+        client, headers, poultry_type="layer", name="Layers", bird_count=40
+    )
+    _create_group(client, headers, poultry_type="local", name="Local", bird_count=10)
+    _create_group(client, headers, poultry_type="duck", name="Ducks", bird_count=25)
+    _create_group(
+        client, headers, poultry_type="broiler", name="Broilers", bird_count=30
+    )
+    archived = _create_group(
+        client, headers, poultry_type="layer", name="Old layers", bird_count=15
+    )
+    archived_response = client.post(
+        f"/api/v1/poultry-groups/{archived['id']}/archive",
+        headers=headers,
+    )
+    assert archived_response.status_code == 200, archived_response.text
+
+    today = datetime.now(ZoneInfo("Asia/Dhaka")).date()
+    yesterday = today - timedelta(days=1)
+    produced_at = datetime(
+        today.year, today.month, today.day, 8, 0, tzinfo=UTC
+    ).isoformat()
+    eggs = client.post(
+        f"/api/v1/poultry-groups/{layer['id']}/egg-productions",
+        headers=headers,
+        json={
+            "produced_at": produced_at,
+            "quantity": "12",
+            "unit": "pcs",
+            "price_per_unit": "10.00",
+        },
+    )
+    assert eggs.status_code == 201, eggs.text
+
+    ok = client.get(
+        "/api/v1/dashboard/aggregates",
+        headers=headers,
+        params={
+            "from": yesterday.isoformat(),
+            "to": today.isoformat(),
+            "grain": "day",
+        },
+    )
+    assert ok.status_code == 200, ok.text
+    body = ok.json()
+    series = body["series"]
+    for key in (
+        "egg_production",
+        "hen_headcount",
+        "milk",
+        "cow_production",
+        "expenses_cost",
+        "income",
+    ):
+        assert key in series
+    headcount = series["hen_headcount"]
+    assert len(headcount) == 2
+    assert [point["value"] for point in headcount] == ["75.00", "75.00"]
+    eggs_by_day = {
+        point["bucket_start"]: point["value"] for point in series["egg_production"]
+    }
+    assert eggs_by_day[today.isoformat()] == "12.00"
+    assert eggs_by_day[yesterday.isoformat()] == "0.00"
+
+    signed_up = signup_owner(
+        client,
+        sample_image,
+        email="other@example.com",
+        phone="+8801711111112",
+    )
+    assert signed_up.status_code == 201, signed_up.text
+    other_tokens = client.post(
+        "/api/v1/auth/signin",
+        json={"email": "other@example.com", "password": "Password1"},
+    )
+    assert other_tokens.status_code == 200
+    other = {"Authorization": f"Bearer {other_tokens.json()['access_token']}"}
+    _create_group(
+        client, other, poultry_type="broiler", name="Other broilers", bird_count=30
+    )
+    other_body = client.get(
+        "/api/v1/dashboard/aggregates",
+        headers=other,
+        params={"from": today.isoformat(), "to": today.isoformat(), "grain": "day"},
+    )
+    assert other_body.status_code == 200, other_body.text
+    other_series = other_body.json()["series"]
+    assert other_series["hen_headcount"][0]["value"] == "0.00"
+    assert other_series["egg_production"][0]["value"] == "0.00"
 
 
 def test_ledger_series_zero_filled(

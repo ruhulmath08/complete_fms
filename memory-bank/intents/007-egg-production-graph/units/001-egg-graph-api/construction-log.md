@@ -2,7 +2,7 @@
 unit: 001-egg-graph-api
 intent: 007-egg-production-graph
 created: "2026-12-02T12:18:00Z"
-last_updated: "2026-12-02T12:27:00Z"
+last_updated: "2026-12-02T12:30:25Z"
 ---
 
 # Construction Log: 001-egg-graph-api
@@ -25,7 +25,7 @@ last_updated: "2026-12-02T12:27:00Z"
 
 | Bolt ID | Stories | Status | Changed |
 |---------|---------|--------|---------|
-| 041-egg-graph-api | 001-laying-bird-quantity, 002-egg-series-and-owner-scope | in-progress | - |
+| 041-egg-graph-api | 001-laying-bird-quantity, 002-egg-series-and-owner-scope | complete | - |
 
 ## Execution History
 
@@ -36,6 +36,7 @@ last_updated: "2026-12-02T12:27:00Z"
 | 2026-12-02T12:24:00Z | 041-egg-graph-api | stage-complete | design → adr-analysis |
 | 2026-12-02T12:26:00Z | 041-egg-graph-api | stage-complete | adr-analysis skipped → implement |
 | 2026-12-02T12:27:00Z | 041-egg-graph-api | stage-complete | implement → test |
+| 2026-12-02T12:30:25Z | 041-egg-graph-api | completed | All 5 stages done |
 
 ## Execution Summary
 
@@ -43,9 +44,9 @@ last_updated: "2026-12-02T12:27:00Z"
 |--------|-------|
 | Original bolts planned | 1 |
 | Current bolt count | 1 |
-| Bolts completed | 0 |
-| Bolts in progress | 1 |
-| Bolts remaining | 1 |
+| Bolts completed | 1 |
+| Bolts in progress | 0 |
+| Bolts remaining | 0 |
 | Replanning events | 0 |
 
 ## Notes

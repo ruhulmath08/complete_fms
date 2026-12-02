@@ -154,3 +154,11 @@ Reply `1` to accept the skip. That approval is committed before implementation s
 Stage 4 changes `DashboardAggregateService` in `backend/app/modules/dashboard/application/services.py`. `series.hen_headcount` is the current count of non-archived duck, layer, and local birds, copied onto every bucket. Broilers and archived groups are excluded. The route, the series key, and the egg sum stay the same.
 
 The walkthrough is `memory-bank/bolts/041-egg-graph-api/implementation-walkthrough.md`. Reply `1` to approve the code. That approval is committed before the tests run.
+
+## 9. Test
+
+Stage 5 adds `tests/integration/test_dashboard_api.py::test_dashboard_hen_headcount_is_laying_bird_snapshot`. It checks the 75 example, the archived layer group, the repeated snapshot, today's eggs at 12.00, yesterday's eggs at 0.00, the six series keys, and a second owner who sees only their own zeros.
+
+`python3 -m pytest` in `backend/` passed 65 tests. Coverage was not measured because `pytest-cov` is not installed. The report is `memory-bank/bolts/041-egg-graph-api/ddd-03-test-report.md`.
+
+Reply `1` to approve the tests. The completion script then marks bolt `041-egg-graph-api` and unit `001-egg-graph-api` complete. The web and mobile bolts stay planned.
