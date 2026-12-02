@@ -142,3 +142,9 @@ Stage 2 writes only `memory-bank/bolts/041-egg-graph-api/ddd-02-technical-design
 The design keeps `GET /api/v1/dashboard/aggregates`. There is no new field, no migration, and no second request. The laying-bird filter is applied inside the existing aggregate service. Owner scope and the future-date rejection stay as they are. No ADR is required for that filter.
 
 Reply `1` to approve the design. That approval is the commit that records stages 1 and 2.
+
+## 7. ADR analysis
+
+Stage 3 compared the design with the project standards. The change is a filter on the existing dashboard aggregate: same route, same series key, no new library, and no change to owner scope. No ADR file was created, and the decision index was left unchanged.
+
+Reply `1` to accept the skip. That approval is committed before implementation starts.

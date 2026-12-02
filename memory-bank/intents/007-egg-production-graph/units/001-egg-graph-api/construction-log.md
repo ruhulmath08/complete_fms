@@ -2,7 +2,7 @@
 unit: 001-egg-graph-api
 intent: 007-egg-production-graph
 created: "2026-12-02T12:18:00Z"
-last_updated: "2026-12-02T12:24:00Z"
+last_updated: "2026-12-02T12:26:00Z"
 ---
 
 # Construction Log: 001-egg-graph-api
@@ -34,6 +34,7 @@ last_updated: "2026-12-02T12:24:00Z"
 | 2026-12-02T12:18:00Z | 041-egg-graph-api | started | Stage 1: domain-model |
 | 2026-12-02T12:21:00Z | 041-egg-graph-api | stage-complete | domain-model → design |
 | 2026-12-02T12:24:00Z | 041-egg-graph-api | stage-complete | design → adr-analysis |
+| 2026-12-02T12:26:00Z | 041-egg-graph-api | stage-complete | adr-analysis skipped → implement |
 
 ## Execution Summary
 
