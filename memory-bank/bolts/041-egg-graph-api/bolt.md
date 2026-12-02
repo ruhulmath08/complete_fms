@@ -3,15 +3,21 @@ id: 041-egg-graph-api
 unit: 001-egg-graph-api
 intent: 007-egg-production-graph
 type: ddd-construction-bolt
-status: planned
+status: in-progress
 stories:
   - 001-laying-bird-quantity
   - 002-egg-series-and-owner-scope
 created: "2026-12-02T12:09:00Z"
-started: null
+started: "2026-12-02T12:18:00Z"
 completed: null
-current_stage: null
-stages_completed: []
+current_stage: adr-analysis
+stages_completed:
+  - name: domain-model
+    completed: "2026-12-02T12:21:00Z"
+    artifact: ddd-01-domain-model.md
+  - name: design
+    completed: "2026-12-02T12:24:00Z"
+    artifact: ddd-02-technical-design.md
 requires_bolts: []
 enables_bolts:
   - 042-egg-graph-web
@@ -43,9 +49,9 @@ Change dashboard `hen_headcount` to the current laying-bird snapshot and prove e
 
 ## Stages
 
-- [ ] **1. Domain model** → `ddd-01-domain-model.md`
-- [ ] **2. Technical design** → `ddd-02-technical-design.md`
-- [ ] **3. ADR analysis** → optional
+- ✅ **1. Domain model** → `ddd-01-domain-model.md`
+- ✅ **2. Technical design** → `ddd-02-technical-design.md`
+- ⏳ **3. ADR analysis** → optional
 - [ ] **4. Implement** → `implementation-walkthrough.md`
 - [ ] **5. Test report** → `ddd-03-test-report.md`
 

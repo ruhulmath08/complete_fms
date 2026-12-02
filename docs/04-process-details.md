@@ -1,6 +1,6 @@
 # Process Details
 
-This note records the Inception path used for intent `007-egg-production-graph`. Construction has not started. Each step below is what the Inception agent actually did, in order.
+This note records Inception for intent `007-egg-production-graph`, then Construction of bolt `041-egg-graph-api`. Each approved construction stage is committed and pushed before the next stage starts.
 
 ## 1. Intent creation
 
@@ -117,10 +117,28 @@ Units follow the existing order: API, then web, then mobile. Bolt numbers contin
 
 The agent stops at Checkpoint 3 and lists the context, units, stories, and bolts. Reply `1` to approve them.
 
-Approval marks the inception log complete, checks the Ready for Construction list, and sets `requirements.md` to `inception-complete`. Construction still does not start in this chat.
+Approval marks the inception log complete, checks the Ready for Construction list, and sets `requirements.md` to `inception-complete`.
 
-The next chat is:
+Construction starts with:
 
 ```text
 /specsmd-construction-agent --unit="001-egg-graph-api" --bolt-id="041-egg-graph-api"
 ```
+
+The bolt type is `ddd-construction-bolt`. Its stages are domain model, technical design, ADR analysis, implement, and test. The agent stops after each stage. Reply `1` to approve. After each approval, update this note, commit, and push before the next stage.
+
+## 5. Domain model
+
+Stage 1 writes only `memory-bank/bolts/041-egg-graph-api/ddd-01-domain-model.md`. It does not read or change application code.
+
+The model says `hen_headcount` keeps its key and means the current laying-bird quantity: non-archived duck, layer, and local birds. Broilers and archived groups are excluded. That total is copied onto every bucket. `egg_production` and the other series stay unchanged. The worked example is 40 layer + 10 local + 25 duck + 30 broiler = 75.
+
+The bolt file moves to `in-progress`, and `units/001-egg-graph-api/construction-log.md` records the start. Reply `1` to approve the model.
+
+## 6. Technical design
+
+Stage 2 writes only `memory-bank/bolts/041-egg-graph-api/ddd-02-technical-design.md`. It does not change application code.
+
+The design keeps `GET /api/v1/dashboard/aggregates`. There is no new field, no migration, and no second request. The laying-bird filter is applied inside the existing aggregate service. Owner scope and the future-date rejection stay as they are. No ADR is required for that filter.
+
+Reply `1` to approve the design. That approval is the commit that records stages 1 and 2.
