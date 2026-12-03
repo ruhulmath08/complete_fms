@@ -64,11 +64,15 @@ def test_dashboard_aggregates_and_future_date_rejected(
     assert body["grain"] == "week"
     assert body["timezone"] == "Asia/Dhaka"
     assert "egg_production" in body["series"]
-    assert "hen_headcount" in body["series"]
+    assert "hen_headcount" not in body["series"]
     assert "milk" in body["series"]
     assert "cow_production" in body["series"]
     assert "expenses_cost" in body["series"]
     assert "income" in body["series"]
+    egg_point = body["series"]["egg_production"][0]
+    assert set(egg_point) == {"date", "hen_count", "egg_count"}
+    assert egg_point["hen_count"] == 0
+    assert egg_point["egg_count"] == 0
     assert body["series"]["income"][0]["value"] == "100.00"
     assert body["series"]["expenses_cost"][0]["value"] == "40.00"
 
@@ -107,7 +111,7 @@ def _create_group(
     return response.json()
 
 
-def test_dashboard_hen_headcount_is_laying_bird_snapshot(
+def test_dashboard_egg_graph_is_laying_bird_snapshot(
     client: TestClient, sample_image: tuple[str, io.BytesIO, str]
 ) -> None:
     headers = _auth_headers(client, sample_image)
@@ -157,23 +161,23 @@ def test_dashboard_hen_headcount_is_laying_bird_snapshot(
     assert ok.status_code == 200, ok.text
     body = ok.json()
     series = body["series"]
+    assert "hen_headcount" not in series
     for key in (
         "egg_production",
-        "hen_headcount",
         "milk",
         "cow_production",
         "expenses_cost",
         "income",
     ):
         assert key in series
-    headcount = series["hen_headcount"]
-    assert len(headcount) == 2
-    assert [point["value"] for point in headcount] == ["75.00", "75.00"]
-    eggs_by_day = {
-        point["bucket_start"]: point["value"] for point in series["egg_production"]
-    }
-    assert eggs_by_day[today.isoformat()] == "12.00"
-    assert eggs_by_day[yesterday.isoformat()] == "0.00"
+    eggs = series["egg_production"]
+    assert len(eggs) == 2
+    assert [point["hen_count"] for point in eggs] == [75, 75]
+    eggs_by_day = {point["date"]: point["egg_count"] for point in eggs}
+    assert eggs_by_day[today.isoformat()] == 12
+    assert eggs_by_day[yesterday.isoformat()] == 0
+    assert series["milk"][0]["bucket_start"]
+    assert "value" in series["milk"][0]
 
     signed_up = signup_owner(
         client,
@@ -198,8 +202,9 @@ def test_dashboard_hen_headcount_is_laying_bird_snapshot(
     )
     assert other_body.status_code == 200, other_body.text
     other_series = other_body.json()["series"]
-    assert other_series["hen_headcount"][0]["value"] == "0.00"
-    assert other_series["egg_production"][0]["value"] == "0.00"
+    assert "hen_headcount" not in other_series
+    assert other_series["egg_production"][0]["hen_count"] == 0
+    assert other_series["egg_production"][0]["egg_count"] == 0
 
 
 def test_ledger_series_zero_filled(

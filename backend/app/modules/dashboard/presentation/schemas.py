@@ -11,9 +11,14 @@ class DashboardSeriesPoint(BaseModel):
     value: Decimal
 
 
+class EggGraphPoint(BaseModel):
+    date: date
+    hen_count: int
+    egg_count: int
+
+
 class DashboardSeriesBundle(BaseModel):
-    egg_production: list[DashboardSeriesPoint]
-    hen_headcount: list[DashboardSeriesPoint]
+    egg_production: list[EggGraphPoint]
     milk: list[DashboardSeriesPoint]
     cow_production: list[DashboardSeriesPoint]
     expenses_cost: list[DashboardSeriesPoint]

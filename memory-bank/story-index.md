@@ -2,9 +2,9 @@
 
 ## Overview
 
-- **Total stories**: 91
-- **Generated**: 91
-- **Last updated**: 2026-12-02T12:09:00Z
+- **Total stories**: 100
+- **Generated**: 100
+- **Last updated**: 2026-12-03T06:33:00Z
 
 ---
 
@@ -662,10 +662,75 @@
 **Priority**: must
 **Path**: `memory-bank/intents/007-egg-production-graph/units/003-egg-graph-mobile/stories/004-mobile-chart-copy.md`
 
+### 008-egg-production-daily-average
+
+### 001-egg-production-points.md ✅ GENERATED
+
+**Title**: Egg production points
+**Unit**: `001-egg-average-api`
+**Priority**: must
+**Path**: `memory-bank/intents/008-egg-production-daily-average/units/001-egg-average-api/stories/001-egg-production-points.md`
+
+### 002-laying-bird-hen-count.md ✅ GENERATED
+
+**Title**: Laying-bird hen count
+**Unit**: `001-egg-average-api`
+**Priority**: must
+**Path**: `memory-bank/intents/008-egg-production-daily-average/units/001-egg-average-api/stories/002-laying-bird-hen-count.md`
+
+### 003-eggs-per-day.md ✅ GENERATED
+
+**Title**: Eggs per day
+**Unit**: `001-egg-average-api`
+**Priority**: must
+**Path**: `memory-bank/intents/008-egg-production-daily-average/units/001-egg-average-api/stories/003-eggs-per-day.md`
+
+### 001-web-rolling-windows.md ✅ GENERATED
+
+**Title**: Web rolling windows
+**Unit**: `002-egg-average-web`
+**Priority**: must
+**Path**: `memory-bank/intents/008-egg-production-daily-average/units/002-egg-average-web/stories/001-web-rolling-windows.md`
+
+### 002-web-plot-api-points.md ✅ GENERATED
+
+**Title**: Web plot API points
+**Unit**: `002-egg-average-web`
+**Priority**: must
+**Path**: `memory-bank/intents/008-egg-production-daily-average/units/002-egg-average-web/stories/002-web-plot-api-points.md`
+
+### 003-web-integer-y-axis.md ✅ GENERATED
+
+**Title**: Web integer Y-axis
+**Unit**: `002-egg-average-web`
+**Priority**: must
+**Path**: `memory-bank/intents/008-egg-production-daily-average/units/002-egg-average-web/stories/003-web-integer-y-axis.md`
+
+### 001-mobile-rolling-windows.md ✅ GENERATED
+
+**Title**: Mobile rolling windows
+**Unit**: `003-egg-average-mobile`
+**Priority**: must
+**Path**: `memory-bank/intents/008-egg-production-daily-average/units/003-egg-average-mobile/stories/001-mobile-rolling-windows.md`
+
+### 002-mobile-plot-api-points.md ✅ GENERATED
+
+**Title**: Mobile plot API points
+**Unit**: `003-egg-average-mobile`
+**Priority**: must
+**Path**: `memory-bank/intents/008-egg-production-daily-average/units/003-egg-average-mobile/stories/002-mobile-plot-api-points.md`
+
+### 003-mobile-integer-y-axis.md ✅ GENERATED
+
+**Title**: Mobile integer Y-axis
+**Unit**: `003-egg-average-mobile`
+**Priority**: must
+**Path**: `memory-bank/intents/008-egg-production-daily-average/units/003-egg-average-mobile/stories/003-mobile-integer-y-axis.md`
+
 ## Stories by Status
 
 - **Planned**: 0
-- **Generated**: 91
+- **Generated**: 100
 - **In Progress**: 0
 - **Completed**: 0
 
@@ -713,3 +778,6 @@
 - `042-egg-graph-web` (simple-construction-bolt): 001-web-egg-graph-series, 002-web-y-axis-range, 003-web-x-axis-labels
 - `043-egg-graph-mobile` (simple-construction-bolt): 001-mobile-syncfusion-egg-graph, 002-mobile-egg-graph-series
 - `044-egg-graph-mobile` (simple-construction-bolt): 004-mobile-chart-copy, 003-mobile-axes
+- `045-egg-average-api` (ddd-construction-bolt): 001-egg-production-points, 002-laying-bird-hen-count, 003-eggs-per-day
+- `046-egg-average-web` (simple-construction-bolt): 001-web-rolling-windows, 002-web-plot-api-points, 003-web-integer-y-axis
+- `047-egg-average-mobile` (simple-construction-bolt): 001-mobile-rolling-windows, 002-mobile-plot-api-points, 003-mobile-integer-y-axis

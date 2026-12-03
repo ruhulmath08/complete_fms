@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-11-09T12:05:56Z
-total_decisions: 7
+last_updated: 2026-12-03T06:42:00Z
+total_decisions: 8
 ---
 
 # Decision Index
@@ -17,6 +17,14 @@ Use this to find relevant prior decisions when working on related features.
 ---
 
 ## Decisions
+
+### ADR-008: Keep the Egg-Graph Shape Change on /api/v1
+- **Status**: accepted
+- **Date**: 2026-12-03
+- **Bolt**: 045-egg-average-api (001-egg-average-api)
+- **Path**: `bolts/045-egg-average-api/adr-008-egg-graph-stays-on-v1.md`
+- **Summary**: The dashboard egg graph changes shape on the existing aggregates route. Keep that breaking change on `/api/v1` because both product clients move in later bolts and no second public version is needed.
+- **Read when**: Changing the dashboard aggregates response, versioning a breaking API change, or reading `egg_production` and `hen_headcount`
 
 ### ADR-007: Crop Name Uniqueness Among Active Catalog Entries Only
 - **Status**: accepted

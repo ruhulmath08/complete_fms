@@ -19,6 +19,7 @@ from app.core.farm_clock import (
 )
 from app.modules.auth.application.services import AuthService
 from app.modules.cows.infrastructure.models import CowModel, MilkProductionModel
+from app.modules.dashboard.domain.rules import eggs_per_day, included_days
 from app.modules.income_expenses.domain.rules import EntryType, validate_date_range
 from app.modules.income_expenses.infrastructure.models import LedgerEntryModel
 from app.modules.poultry.domain.rules import EGG_ELIGIBLE_TYPES
@@ -49,9 +50,9 @@ class DashboardAggregateService:
         tz = resolve_timezone(tz_name)
         starts = bucket_starts(from_date, to_date, grain_value)
 
-        egg = self._sum_egg(owner_id, from_date, to_date, grain_value, tz, starts)
+        eggs_by_day = self._eggs_by_day(owner_id, from_date, to_date, tz)
         milk = self._sum_milk(owner_id, from_date, to_date, grain_value, tz, starts)
-        hen = self._laying_bird_quantity(owner_id, starts)
+        hen_count = self._laying_bird_quantity(owner_id)
         cows = self._cow_headcount(owner_id, starts)
         income, expenses = self._ledger_sums(
             owner_id, from_date, to_date, grain_value, starts
@@ -63,14 +64,28 @@ class DashboardAggregateService:
                 for s in starts
             ]
 
+        egg_points = []
+        for start in starts:
+            days = included_days(start, grain_value, from_date, to_date)
+            total = sum(
+                (eggs_by_day.get(day, Decimal(0)) for day in days),
+                Decimal(0),
+            )
+            egg_points.append(
+                {
+                    "date": start,
+                    "hen_count": hen_count,
+                    "egg_count": eggs_per_day(total, len(days)),
+                }
+            )
+
         return {
             "from": from_date,
             "to": to_date,
             "grain": grain_value,
             "timezone": tz_name,
             "series": {
-                "egg_production": points(egg),
-                "hen_headcount": points(hen),
+                "egg_production": egg_points,
                 "milk": points(milk),
                 "cow_production": points(cows),
                 "expenses_cost": points(expenses),
@@ -86,16 +101,14 @@ class DashboardAggregateService:
             value = value.replace(tzinfo=tz)
         return value.astimezone(tz).date()
 
-    def _sum_egg(
+    def _eggs_by_day(
         self,
         owner_id: UUID,
         from_date: date,
         to_date: date,
-        grain: str,
         tz: ZoneInfo,
-        starts: list[date],
     ) -> dict[date, Decimal]:
-        values = self._empty(starts)
+        values: dict[date, Decimal] = {}
         rows = self.db.execute(
             select(EggProductionModel.produced_at, EggProductionModel.quantity).where(
                 EggProductionModel.owner_id == owner_id,
@@ -105,9 +118,7 @@ class DashboardAggregateService:
             day = self._local_date(produced_at, tz)
             if day < from_date or day > to_date:
                 continue
-            bucket = bucket_for(day, grain)
-            if bucket in values:
-                values[bucket] += Decimal(quantity or 0)
+            values[day] = values.get(day, Decimal(0)) + Decimal(quantity or 0)
         return values
 
     def _sum_milk(
@@ -134,13 +145,11 @@ class DashboardAggregateService:
                 values[bucket] += Decimal(quantity or 0)
         return values
 
-    def _laying_bird_quantity(
-        self, owner_id: UUID, starts: list[date]
-    ) -> dict[date, Decimal]:
-        """Current duck, layer, and local birds, copied onto every bucket.
+    def _laying_bird_quantity(self, owner_id: UUID) -> int:
+        """Current duck, layer, and local birds.
 
-        Broilers and archived groups are excluded. The response key stays
-        ``hen_headcount``.
+        Broilers and archived groups are excluded. The same integer is copied
+        onto every egg-graph point as ``hen_count``.
         """
         laying_types = [member.value for member in EGG_ELIGIBLE_TYPES]
         total = self.db.scalar(
@@ -150,8 +159,7 @@ class DashboardAggregateService:
                 PoultryGroupModel.poultry_type.in_(laying_types),
             )
         )
-        value = Decimal(total or 0)
-        return {s: value for s in starts}
+        return int(total or 0)
 
     def _cow_headcount(
         self, owner_id: UUID, starts: list[date]
