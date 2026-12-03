@@ -66,6 +66,9 @@ class EggProductionChart extends StatelessWidget {
                   position: LegendPosition.bottom,
                 ),
                 primaryXAxis: CategoryAxis(
+                  // A rolling month or year repeats labels such as "3" and "Dec".
+                  // Without this, both days share the first matching label.
+                  arrangeByIndex: true,
                   interval: eggXInterval(mode),
                   majorGridLines: const MajorGridLines(dashArray: [3, 4]),
                 ),
