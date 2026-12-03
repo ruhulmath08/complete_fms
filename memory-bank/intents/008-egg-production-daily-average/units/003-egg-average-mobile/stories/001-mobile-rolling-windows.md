@@ -2,11 +2,11 @@
 id: 001-mobile-rolling-windows
 unit: 003-egg-average-mobile
 intent: 008-egg-production-daily-average
-status: draft
+status: complete
 priority: must
-created: "2026-12-03T06:33:00Z"
+created: '2026-12-03T06:33:00Z'
 assigned_bolt: 047-egg-average-mobile
-implemented: false
+implemented: true
 ---
 
 # Story: 001-mobile-rolling-windows

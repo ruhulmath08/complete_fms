@@ -3,22 +3,25 @@ id: 047-egg-average-mobile
 unit: 003-egg-average-mobile
 intent: 008-egg-production-daily-average
 type: simple-construction-bolt
-status: in-progress
+status: complete
 stories:
   - 001-mobile-rolling-windows
   - 002-mobile-plot-api-points
   - 003-mobile-integer-y-axis
-created: "2026-12-03T06:33:00Z"
-started: "2026-12-03T06:53:00Z"
-completed: null
-current_stage: test
+created: '2026-12-03T06:33:00Z'
+started: '2026-12-03T06:53:00Z'
+completed: '2026-12-03T06:57:57Z'
+current_stage: null
 stages_completed:
   - name: plan
-    completed: "2026-12-03T06:55:00Z"
+    completed: '2026-12-03T06:55:00Z'
     artifact: implementation-plan.md
   - name: implement
-    completed: "2026-12-03T06:57:00Z"
+    completed: '2026-12-03T06:57:00Z'
     artifact: implementation-walkthrough.md
+  - name: test
+    completed: '2026-12-03T06:57:57Z'
+    artifact: test-walkthrough.md
 requires_bolts:
   - 045-egg-average-api
 enables_bolts: []
