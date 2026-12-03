@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../../shared/api/errors";
-import { periodRange, todayIso } from "../../../shared/dates";
+import { grainForRange, periodRange, todayIso } from "../../../shared/dates";
 import { DashboardPage } from "./DashboardPage";
 
 const getDashboardAggregates = vi.fn();
@@ -90,6 +90,15 @@ describe("DashboardPage", () => {
     expect(screen.getByText("Eggs")).toBeInTheDocument();
     expect(screen.getByText("2 Nov")).toBeInTheDocument();
     expect(screen.getByText(/Asia\/Dhaka/)).toBeInTheDocument();
+
+    const chart = screen.getByRole("img", { name: "Egg production chart" });
+    const numericLabels = [...chart.querySelectorAll("text")]
+      .map((node) => node.textContent ?? "")
+      .filter((label) => /^-?\d+(\.\d+)?$/.test(label));
+    expect(numericLabels.length).toBeGreaterThan(0);
+    for (const label of numericLabels) {
+      expect(Number.isInteger(Number(label))).toBe(true);
+    }
   });
 
   it("caps date inputs at today", async () => {
@@ -114,6 +123,11 @@ describe("DashboardPage", () => {
       "true",
     );
 
+    await user.click(screen.getByRole("button", { name: "Month" }));
+    await waitFor(() => {
+      expect(getDashboardAggregates).toHaveBeenLastCalledWith(periodRange("month"));
+    });
+
     await user.click(screen.getByRole("button", { name: "Day" }));
     await waitFor(() => {
       expect(getDashboardAggregates).toHaveBeenLastCalledWith({
@@ -136,10 +150,36 @@ describe("DashboardPage", () => {
 
     await waitFor(() => {
       const last = getDashboardAggregates.mock.calls.at(-1)?.[0] as {
+        from: string;
         to: string;
+        grain: string;
       };
       expect(last.to).toBe(todayIso());
+      expect(last.grain).toBe(grainForRange(last.from, last.to));
     });
+  });
+
+  it("draws a zero egg count and shows the empty state when no egg points arrive", async () => {
+    getDashboardAggregates.mockResolvedValue({
+      ...aggregates,
+      series: {
+        ...aggregates.series,
+        egg_production: [{ date: "2026-11-01", hen_count: 0, egg_count: 0 }],
+      },
+    });
+    const { unmount } = renderPage();
+    expect(
+      await screen.findByRole("img", { name: "Egg production chart" }),
+    ).toBeInTheDocument();
+
+    unmount();
+    getDashboardAggregates.mockResolvedValue({
+      ...aggregates,
+      series: { ...aggregates.series, egg_production: [] },
+    });
+    renderPage();
+    expect(await screen.findByText("No data for this period.")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Egg production chart" })).toBeNull();
   });
 
   it("shows the API error message when loading fails", async () => {
