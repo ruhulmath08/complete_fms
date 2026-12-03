@@ -61,15 +61,34 @@ class EggProductionChart extends StatelessWidget {
             SizedBox(
               height: 260,
               child: SfCartesianChart(
+                margin: EdgeInsets.zero,
                 legend: const Legend(
                   isVisible: true,
                   position: LegendPosition.bottom,
                 ),
                 primaryXAxis: CategoryAxis(
-                  // A rolling month or year repeats labels such as "3" and "Dec".
-                  // Without this, both days share the first matching label.
+                  // A rolling month or year repeats labels such as "3" and "Mar".
+                  // Without this, both buckets share the first matching label.
+                  // Two series still make Syncfusion join those labels ("Mar, Mar").
                   arrangeByIndex: true,
-                  interval: eggXInterval(mode),
+                  labelPlacement: mode == EggAxisMode.monthName
+                      ? LabelPlacement.onTicks
+                      : LabelPlacement.betweenTicks,
+                  interval: eggXInterval(mode, bucketCount: points.length),
+                  labelIntersectAction: mode == EggAxisMode.monthName
+                      ? AxisLabelIntersectAction.none
+                      : AxisLabelIntersectAction.hide,
+                  axisLabelFormatter: (details) => ChartAxisLabel(
+                    eggAxisTickText(
+                      details.text,
+                      mode: mode,
+                      index: details.value.round(),
+                      buckets: [for (final point in points) point.bucket],
+                      interval: details.axis.visibleInterval,
+                      languageCode: languageCode,
+                    ),
+                    details.textStyle,
+                  ),
                   majorGridLines: const MajorGridLines(dashArray: [3, 4]),
                 ),
                 primaryYAxis: NumericAxis(
@@ -77,8 +96,8 @@ class EggProductionChart extends StatelessWidget {
                   maximum: axis.max,
                   interval: axis.interval,
                   numberFormat: NumberFormat('0'),
-                  title: AxisTitle(text: quantityLabel),
-                  majorGridLines: const MajorGridLines(width: 0),
+                  //title: AxisTitle(text: quantityLabel),
+                  majorGridLines: const MajorGridLines(dashArray: [3, 4]),
                 ),
                 series: <CartesianSeries<EggChartPoint, String>>[
                   AreaSeries<EggChartPoint, String>(

@@ -1,21 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:mobile/domain/date_ranges.dart';
 
-const yearMonths = [
-  'Jan',
-  'Feb',
-  'March',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
 const shortMonths = [
   'Jan',
   'Feb',
@@ -59,27 +44,96 @@ String eggXAxisLabel(
   EggAxisMode mode, {
   String languageCode = 'en',
 }) {
-  final parts = iso.split('-');
-  final month = int.tryParse(parts.length > 1 ? parts[1] : '') ?? 1;
-  final day = int.tryParse(parts.length > 2 ? parts[2] : '') ?? 0;
+  final date = _bucketDate(iso);
+  if (date == null) return iso;
   if (languageCode == 'bn') {
-    final date = DateTime(int.parse(parts[0]), month, day);
     return switch (mode) {
-      EggAxisMode.monthName => DateFormat.MMMM('bn').format(date),
+      EggAxisMode.monthName => DateFormat.MMM('bn').format(date),
       EggAxisMode.dayOfMonth => DateFormat.d('bn').format(date),
       EggAxisMode.calendar => DateFormat('d MMM', 'bn').format(date),
     };
   }
   return switch (mode) {
-    EggAxisMode.monthName => yearMonths[month - 1],
-    EggAxisMode.dayOfMonth => '$day',
-    EggAxisMode.calendar => '$day ${shortMonths[month - 1]}',
+    EggAxisMode.monthName => shortMonths[date.month - 1],
+    EggAxisMode.dayOfMonth => '${date.day}',
+    EggAxisMode.calendar => '${date.day} ${shortMonths[date.month - 1]}',
   };
 }
 
-/// Month view labels every other day. Other modes label every bucket.
-double? eggXInterval(EggAxisMode mode) =>
-    mode == EggAxisMode.dayOfMonth ? 2 : null;
+DateTime? _bucketDate(String iso) {
+  final parts = iso.split('-');
+  final year = int.tryParse(parts.isNotEmpty ? parts[0] : '');
+  final month = int.tryParse(parts.length > 1 ? parts[1] : '');
+  final day = int.tryParse(parts.length > 2 ? parts[2] : '') ?? 1;
+  if (year == null || month == null || month < 1 || month > 12) return null;
+  return DateTime(year, month, day == 0 ? 1 : day);
+}
+
+String _shortMonth(DateTime date, String languageCode) {
+  if (languageCode == 'bn') return DateFormat.MMM('bn').format(date);
+  return shortMonths[date.month - 1];
+}
+
+/// Year-view tick: a short month, with a two-digit year under the first
+/// visible month and under the first visible month of each new year.
+String eggMonthTickLabel(
+  List<String> buckets,
+  int index, {
+  num interval = 2,
+  String languageCode = 'en',
+}) {
+  if (index < 0 || index >= buckets.length) return '';
+  final current = _bucketDate(buckets[index]);
+  if (current == null) return buckets[index];
+  final month = _shortMonth(current, languageCode);
+  final step = interval < 1 ? 1 : interval.round();
+  final previousIndex = index - step;
+  final previous = previousIndex >= 0 && previousIndex < buckets.length
+      ? _bucketDate(buckets[previousIndex])
+      : null;
+  if (previous != null && previous.year == current.year) return month;
+  final year = (current.year % 100).toString().padLeft(2, '0');
+  return '$month\n$year';
+}
+
+/// Syncfusion joins both series into one tick, so "Mar, Mar" becomes "Mar".
+/// Year view then uses the short month, with the year on the next line.
+String eggAxisTickText(
+  String joined, {
+  required EggAxisMode mode,
+  required int index,
+  required List<String> buckets,
+  num interval = 1,
+  String languageCode = 'en',
+}) {
+  if (mode == EggAxisMode.monthName) {
+    return eggMonthTickLabel(
+      buckets,
+      index,
+      interval: interval,
+      languageCode: languageCode,
+    );
+  }
+  final parts = joined.split(', ');
+  if (parts.length > 1 && parts.every((part) => part == parts.first)) {
+    return parts.first;
+  }
+  return joined;
+}
+
+/// How often a bucket is labeled.
+///
+/// Month view always keeps every other day. A long year matches the sample
+/// and labels every other month; a short month range still labels each month.
+/// Day and week label every date, and a longer custom day range thins out.
+double eggXInterval(EggAxisMode mode, {int bucketCount = 0}) {
+  final dense = bucketCount > 8;
+  return switch (mode) {
+    EggAxisMode.dayOfMonth => 2,
+    EggAxisMode.monthName => dense ? 2 : 1,
+    EggAxisMode.calendar => dense ? 2 : 1,
+  };
+}
 
 double _niceStep(double span) {
   final rough = span / 5;
