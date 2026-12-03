@@ -18,7 +18,7 @@ requires_bolts:
 enables_bolts: []
 requires_units:
   - 001-egg-average-api
-blocks: true
+blocks: false
 complexity:
   avg_complexity: 2
   avg_uncertainty: 1

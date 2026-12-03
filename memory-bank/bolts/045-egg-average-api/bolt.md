@@ -3,28 +3,31 @@ id: 045-egg-average-api
 unit: 001-egg-average-api
 intent: 008-egg-production-daily-average
 type: ddd-construction-bolt
-status: in-progress
+status: complete
 stories:
   - 001-egg-production-points
   - 002-laying-bird-hen-count
   - 003-eggs-per-day
-created: "2026-12-03T06:33:00Z"
-started: "2026-12-03T06:37:00Z"
-completed: null
-current_stage: test
+created: '2026-12-03T06:33:00Z'
+started: '2026-12-03T06:37:00Z'
+completed: '2026-12-03T06:47:57Z'
+current_stage: null
 stages_completed:
   - name: domain-model
-    completed: "2026-12-03T06:39:00Z"
+    completed: '2026-12-03T06:39:00Z'
     artifact: ddd-01-domain-model.md
   - name: design
-    completed: "2026-12-03T06:40:00Z"
+    completed: '2026-12-03T06:40:00Z'
     artifact: ddd-02-technical-design.md
   - name: adr-analysis
-    completed: "2026-12-03T06:43:00Z"
+    completed: '2026-12-03T06:43:00Z'
     artifact: adr-008-egg-graph-stays-on-v1.md
   - name: implement
-    completed: "2026-12-03T06:45:00Z"
+    completed: '2026-12-03T06:45:00Z'
     artifact: backend/app/modules/dashboard/domain/rules.py
+  - name: test
+    completed: '2026-12-03T06:47:57Z'
+    artifact: ddd-03-test-report.md
 requires_bolts: []
 enables_bolts:
   - 046-egg-average-web

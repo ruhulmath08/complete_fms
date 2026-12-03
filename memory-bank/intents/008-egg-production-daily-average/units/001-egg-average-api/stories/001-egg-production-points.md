@@ -2,11 +2,11 @@
 id: 001-egg-production-points
 unit: 001-egg-average-api
 intent: 008-egg-production-daily-average
-status: draft
+status: complete
 priority: must
-created: "2026-12-03T06:33:00Z"
+created: '2026-12-03T06:33:00Z'
 assigned_bolt: 045-egg-average-api
-implemented: false
+implemented: true
 ---
 
 # Story: 001-egg-production-points
