@@ -128,6 +128,12 @@ void main() {
       isTrue,
     );
 
+    await tester.tap(find.byKey(const ValueKey('period-month')));
+    await tester.pumpAndSettle();
+    final month = periodRange(PeriodKind.month);
+    verify(() => usecase(from: month.from, to: month.to, grain: 'day'))
+        .called(1);
+
     await tester.tap(find.byKey(const ValueKey('period-day')));
     await tester.pumpAndSettle();
     verify(() => usecase(from: todayIso(), to: todayIso(), grain: 'day'))
@@ -149,6 +155,56 @@ void main() {
     await pumpDashboard(tester);
 
     expect(find.text('No future dates'), findsOneWidget);
+  });
+
+  testWidgets('draws a zero egg count', (tester) async {
+    when(
+      () => usecase(
+        from: any(named: 'from'),
+        to: any(named: 'to'),
+        grain: any(named: 'grain'),
+      ),
+    ).thenAnswer(
+      (_) async => Success(
+        DashboardAggregatesEntity(
+          from: _aggregates().from,
+          to: _aggregates().to,
+          grain: _aggregates().grain,
+          timezone: _aggregates().timezone,
+          eggProduction: const [
+            EggGraphPointEntity(date: '2026-11-01', henCount: 0, eggCount: 0),
+          ],
+          series: _aggregates().series,
+        ),
+      ),
+    );
+    await pumpDashboard(tester);
+    expect(find.bySemanticsLabel('Egg production chart'), findsOneWidget);
+    expect(find.text('No data in this period.'), findsNothing);
+  });
+
+  testWidgets('shows the empty state when no egg points arrive', (
+    tester,
+  ) async {
+    when(
+      () => usecase(
+        from: any(named: 'from'),
+        to: any(named: 'to'),
+        grain: any(named: 'grain'),
+      ),
+    ).thenAnswer(
+      (_) async => Success(
+        DashboardAggregatesEntity(
+          from: _aggregates().from,
+          to: _aggregates().to,
+          grain: _aggregates().grain,
+          timezone: _aggregates().timezone,
+          series: _aggregates().series,
+        ),
+      ),
+    );
+    await pumpDashboard(tester);
+    expect(find.text('No data in this period.'), findsOneWidget);
   });
 
   testWidgets('renders Bangla labels', (tester) async {
