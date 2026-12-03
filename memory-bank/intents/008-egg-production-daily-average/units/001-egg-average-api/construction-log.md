@@ -2,7 +2,7 @@
 unit: 001-egg-average-api
 intent: 008-egg-production-daily-average
 created: "2026-12-03T06:37:00Z"
-last_updated: "2026-12-03T06:43:00Z"
+last_updated: "2026-12-03T06:45:00Z"
 ---
 
 # Construction Log: 001-egg-average-api
@@ -36,6 +36,7 @@ last_updated: "2026-12-03T06:43:00Z"
 | 2026-12-03T06:40:00Z | 045-egg-average-api | stage-complete | Design → ADR analysis |
 | 2026-12-03T06:42:00Z | 045-egg-average-api | adr-created | ADR-008 keep the egg-graph change on /api/v1 |
 | 2026-12-03T06:43:00Z | 045-egg-average-api | stage-complete | ADR analysis → Implement |
+| 2026-12-03T06:45:00Z | 045-egg-average-api | stage-complete | Implement → Test |
 
 ## Execution Summary
 
@@ -50,4 +51,4 @@ last_updated: "2026-12-03T06:43:00Z"
 
 ## Notes
 
-Implementation is awaiting the Stage 4 checkpoint. After each completed operation in this intent, commit and push. Web bolt `046-egg-average-web` and mobile bolt `047-egg-average-mobile` stay blocked until this bolt completes.
+The test report is awaiting the Stage 5 checkpoint. After each completed operation in this intent, commit and push. Web bolt `046-egg-average-web` and mobile bolt `047-egg-average-mobile` stay blocked until this bolt completes.

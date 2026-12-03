@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import io
 from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
 
+from app.modules.dashboard.domain.rules import eggs_per_day
 from tests.conftest import signup_owner
 
 
@@ -205,6 +207,55 @@ def test_dashboard_egg_graph_is_laying_bird_snapshot(
     assert "hen_headcount" not in other_series
     assert other_series["egg_production"][0]["hen_count"] == 0
     assert other_series["egg_production"][0]["egg_count"] == 0
+
+
+def test_dashboard_month_bucket_is_daily_average(
+    client: TestClient, sample_image: tuple[str, io.BytesIO, str]
+) -> None:
+    headers = _auth_headers(client, sample_image)
+    layer = _create_group(
+        client, headers, poultry_type="layer", name="Layers", bird_count=40
+    )
+    _create_group(client, headers, poultry_type="local", name="Local", bird_count=10)
+    _create_group(client, headers, poultry_type="duck", name="Ducks", bird_count=25)
+    _create_group(
+        client, headers, poultry_type="broiler", name="Broilers", bird_count=30
+    )
+    today = datetime.now(ZoneInfo("Asia/Dhaka")).date()
+    month_start = today.replace(day=1)
+    produced_at = datetime(
+        today.year, today.month, today.day, 8, 0, tzinfo=UTC
+    ).isoformat()
+    eggs = client.post(
+        f"/api/v1/poultry-groups/{layer['id']}/egg-productions",
+        headers=headers,
+        json={
+            "produced_at": produced_at,
+            "quantity": "12",
+            "unit": "pcs",
+            "price_per_unit": "10.00",
+        },
+    )
+    assert eggs.status_code == 201, eggs.text
+
+    ok = client.get(
+        "/api/v1/dashboard/aggregates",
+        headers=headers,
+        params={
+            "from": month_start.isoformat(),
+            "to": today.isoformat(),
+            "grain": "month",
+        },
+    )
+    assert ok.status_code == 200, ok.text
+    points = ok.json()["series"]["egg_production"]
+    assert len(points) == 1
+    point = points[0]
+    assert point["date"] == month_start.isoformat()
+    assert point["hen_count"] == 75
+    assert point["egg_count"] == eggs_per_day(Decimal("12"), today.day)
+    if today.day > 1:
+        assert point["egg_count"] != 12
 
 
 def test_ledger_series_zero_filled(
