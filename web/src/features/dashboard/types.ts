@@ -1,17 +1,21 @@
-export const DASHBOARD_SERIES_KEYS = [
-  "egg_production",
-  "hen_headcount",
+export const CHART_SERIES_KEYS = [
   "milk",
   "cow_production",
   "expenses_cost",
   "income",
 ] as const;
 
-export type DashboardSeriesKey = (typeof DASHBOARD_SERIES_KEYS)[number];
+export type ChartSeriesKey = (typeof CHART_SERIES_KEYS)[number];
 
 export type DashboardSeriesPoint = {
   bucket_start: string;
   value: string;
+};
+
+export type EggGraphPoint = {
+  date: string;
+  hen_count: number;
+  egg_count: number;
 };
 
 export type DashboardAggregates = {
@@ -19,5 +23,7 @@ export type DashboardAggregates = {
   to: string;
   grain: string;
   timezone: string;
-  series: Record<DashboardSeriesKey, DashboardSeriesPoint[]>;
+  series: {
+    egg_production: EggGraphPoint[];
+  } & Record<ChartSeriesKey, DashboardSeriesPoint[]>;
 };

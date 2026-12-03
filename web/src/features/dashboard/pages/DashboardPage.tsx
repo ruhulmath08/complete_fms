@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getDashboardAggregates } from "../api/dashboardApi";
-import type { DashboardSeriesKey } from "../types";
+import type { ChartSeriesKey } from "../types";
 import { getErrorMessage } from "../../../shared/api/errors";
 import {
   grainForRange,
@@ -26,7 +26,7 @@ const PERIODS: { value: PeriodKind; label: string }[] = [
   { value: "year", label: "Year" },
 ];
 
-const CHARTS: { key: DashboardSeriesKey; title: string; color: string }[] = [
+const CHARTS: { key: ChartSeriesKey; title: string; color: string }[] = [
   { key: "milk", title: "Milk", color: "#3b6ea5" },
   { key: "cow_production", title: "Cow production", color: "#2f6a3a" },
   { key: "expenses_cost", title: "Expenses cost", color: "#9b2c2c" },
@@ -140,13 +140,13 @@ export function DashboardPage() {
               emptyMessage="No data for this period."
               period={period}
               grain={range.grain}
-              quantity={(series.hen_headcount ?? []).map((point) => ({
-                x: point.bucket_start,
-                y: toChartNumber(point.value),
+              quantity={(series.egg_production ?? []).map((point) => ({
+                x: point.date,
+                y: point.hen_count,
               }))}
               eggs={(series.egg_production ?? []).map((point) => ({
-                x: point.bucket_start,
-                y: toChartNumber(point.value),
+                x: point.date,
+                y: point.egg_count,
               }))}
             />
             {CHARTS.map((chart) => (

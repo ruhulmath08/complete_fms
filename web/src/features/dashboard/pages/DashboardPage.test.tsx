@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../../shared/api/errors";
-import { todayIso, weekStartIso } from "../../../shared/dates";
+import { periodRange, todayIso } from "../../../shared/dates";
 import { DashboardPage } from "./DashboardPage";
 
 const getDashboardAggregates = vi.fn();
@@ -13,6 +13,13 @@ vi.mock("../api/dashboardApi", () => ({
   getDashboardAggregates: (...args: unknown[]) =>
     getDashboardAggregates(...args),
 }));
+
+function eggPoints() {
+  return [
+    { date: "2026-11-01", hen_count: 100, egg_count: 10 },
+    { date: "2026-11-02", hen_count: 100, egg_count: 12 },
+  ];
+}
 
 function points(values: string[]) {
   return values.map((value, i) => ({
@@ -27,8 +34,7 @@ const aggregates = {
   grain: "day",
   timezone: "Asia/Dhaka",
   series: {
-    egg_production: points(["10", "12"]),
-    hen_headcount: points(["100", "100"]),
+    egg_production: eggPoints(),
     milk: points(["5.5", "6.0"]),
     cow_production: points(["3", "4"]),
     expenses_cost: points(["40.00", "0.00"]),
@@ -59,15 +65,11 @@ describe("DashboardPage", () => {
     vi.useRealTimers();
   });
 
-  it("loads this week (Monday to today, daily) by default and renders the egg graph plus four charts", async () => {
+  it("loads the past 7 days by default and renders the egg graph plus four charts", async () => {
     renderPage();
 
     await waitFor(() => {
-      expect(getDashboardAggregates).toHaveBeenCalledWith({
-        from: weekStartIso(),
-        to: todayIso(),
-        grain: "day",
-      });
+      expect(getDashboardAggregates).toHaveBeenCalledWith(periodRange("week"));
     });
     expect(screen.getByRole("button", { name: "Week" })).toHaveAttribute(
       "aria-pressed",
@@ -105,11 +107,7 @@ describe("DashboardPage", () => {
 
     await user.click(screen.getByRole("button", { name: "Year" }));
     await waitFor(() => {
-      expect(getDashboardAggregates).toHaveBeenLastCalledWith({
-        from: `${new Date().getFullYear()}-01-01`,
-        to: todayIso(),
-        grain: "month",
-      });
+      expect(getDashboardAggregates).toHaveBeenLastCalledWith(periodRange("year"));
     });
     expect(screen.getByRole("button", { name: "Year" })).toHaveAttribute(
       "aria-pressed",

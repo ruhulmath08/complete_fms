@@ -11,6 +11,10 @@ describe("egg graph axes", () => {
     expect(yAxisRange([20, 100]).min).toBe(10);
     expect(yAxisRange([20, 100]).max).toBe(110);
     expect(yAxisRange([4, 8]).min).toBe(0);
+    expect(yAxisRange([0, 0])).toEqual({ min: 0, max: 10, ticks: [0, 10] });
+    for (const tick of yAxisRange([20, 100]).ticks) {
+      expect(Number.isInteger(tick)).toBe(true);
+    }
   });
 
   it("labels day, month, and year buckets as specified", () => {

@@ -19,6 +19,18 @@ function parseIsoDate(value: string): Date {
   return new Date(y, (m ?? 1) - 1, d ?? 1);
 }
 
+function daysBefore(now: Date, days: number): string {
+  return toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days));
+}
+
+/** Same day-of-month shifted by `months`, clamped to the last day of that month. */
+function shiftMonth(now: Date, months: number): string {
+  const day = now.getDate();
+  const first = new Date(now.getFullYear(), now.getMonth() + months, 1);
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  return toIsoDate(new Date(first.getFullYear(), first.getMonth(), Math.min(day, last)));
+}
+
 /** Monday of the ISO week containing `now`. */
 export function weekStartIso(now: Date = new Date()): string {
   const day = (now.getDay() + 6) % 7; // Monday = 0
@@ -53,7 +65,7 @@ export function grainForRange(from: string, to: string): SeriesGrain {
 
 export type PeriodRange = { from: string; to: string; grain: SeriesGrain };
 
-/** Date range for a named period ending today (week starts Monday). */
+/** Date range for a named period ending today. */
 export function periodRange(
   period: PeriodKind,
   now: Date = new Date(),
@@ -63,11 +75,11 @@ export function periodRange(
     case "day":
       return { from: to, to, grain: "day" };
     case "week":
-      return { from: weekStartIso(now), to, grain: "day" };
+      return { from: daysBefore(now, 6), to, grain: "day" };
     case "month":
-      return { from: monthStartIso(now), to, grain: "day" };
+      return { from: shiftMonth(now, -1), to, grain: "day" };
     case "year":
-      return { from: yearStartIso(now), to, grain: "month" };
+      return { from: shiftMonth(now, -12), to, grain: "month" };
   }
 }
 

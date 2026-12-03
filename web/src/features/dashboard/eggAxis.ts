@@ -77,14 +77,13 @@ export function yAxisRange(values: number[]): YAxis {
   if (values.length === 0) return { min: 0, max: 10, ticks: [0, 10] };
   const smallest = Math.min(...values);
   const largest = Math.max(...values);
-  const min = Math.max(0, smallest - 10);
-  const max = largest + 10;
+  const min = Math.max(0, Math.trunc(smallest) - 10);
+  const max = Math.trunc(largest) + 10;
   const span = max - min || 10;
-  const step = span <= 40 ? 10 : niceStep(span);
+  const step = Math.max(1, Math.round(span <= 40 ? 10 : niceStep(span)));
   const ticks: number[] = [];
-  for (let tick = min; tick <= max + step / 1000; tick += step) {
-    const rounded = Math.round(tick * 1000) / 1000;
-    ticks.push(rounded);
+  for (let tick = min; tick <= max; tick += step) {
+    ticks.push(tick);
     if (ticks.length > 12) break;
   }
   if (ticks[ticks.length - 1] !== max) ticks.push(max);
