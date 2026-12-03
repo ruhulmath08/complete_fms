@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/domain/date_ranges.dart';
 import 'package:mobile/presentation/dashboard/egg_axis.dart';
@@ -72,6 +73,7 @@ class EggProductionChart extends StatelessWidget {
                   minimum: axis.min,
                   maximum: axis.max,
                   interval: axis.interval,
+                  numberFormat: NumberFormat('0'),
                   title: AxisTitle(text: quantityLabel),
                   majorGridLines: const MajorGridLines(width: 0),
                 ),

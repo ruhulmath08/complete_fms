@@ -11,6 +11,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:mobile/domain/entities/dashboard/dashboard_aggregates_entity.dart';
 import 'package:mobile/domain/entities/dashboard/dashboard_series_key_entity.dart';
 import 'package:mobile/domain/entities/dashboard/dashboard_series_point_entity.dart';
+import 'package:mobile/domain/entities/dashboard/egg_graph_point_entity.dart';
 
 import '../../support/pump_app.dart';
 
@@ -27,9 +28,11 @@ DashboardAggregatesEntity _aggregates() {
     to: '2026-11-13',
     grain: 'day',
     timezone: 'Asia/Dhaka',
+    eggProduction: const [
+      EggGraphPointEntity(date: '2026-11-01', henCount: 100, eggCount: 10),
+      EggGraphPointEntity(date: '2026-11-02', henCount: 100, eggCount: 12),
+    ],
     series: {
-      DashboardSeriesKeyEntity.eggProduction: pts(['10', '12']),
-      DashboardSeriesKeyEntity.henHeadcount: pts(['100', '100']),
       DashboardSeriesKeyEntity.milk: pts(['5.5', '6.0']),
       DashboardSeriesKeyEntity.cowProduction: pts(['3', '4']),
       DashboardSeriesKeyEntity.expensesCost: pts(['40.00', '0.00']),
@@ -69,13 +72,12 @@ void main() {
     await pumpLocalized(tester, const DashboardPage());
   }
 
-  testWidgets('loads this week (Monday to today, daily) with the egg graph', (
-    tester,
-  ) async {
+  testWidgets('loads the past 7 days with the egg graph', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpDashboard(tester);
 
-    verify(() => usecase(from: weekStartIso(), to: todayIso(), grain: 'day'))
+    final weekRange = periodRange(PeriodKind.week);
+    verify(() => usecase(from: weekRange.from, to: weekRange.to, grain: 'day'))
         .called(1);
 
     final week = tester.widget<ChoiceChip>(
@@ -116,7 +118,8 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('period-year')));
     await tester.pumpAndSettle();
-    verify(() => usecase(from: yearStartIso(), to: todayIso(), grain: 'month'))
+    final year = periodRange(PeriodKind.year);
+    verify(() => usecase(from: year.from, to: year.to, grain: 'month'))
         .called(1);
     expect(
       tester

@@ -113,9 +113,10 @@ EggYAxis eggYAxis(List<double> values) {
   }
   final smallest = values.reduce((a, b) => a < b ? a : b);
   final largest = values.reduce((a, b) => a > b ? a : b);
-  final min = (smallest - 10).clamp(0, double.infinity).toDouble();
-  final max = largest + 10;
+  final min = (smallest.truncate() - 10).clamp(0, double.infinity).toDouble();
+  final max = largest.truncate() + 10.0;
   final span = max - min == 0 ? 10.0 : max - min;
-  final interval = span <= 40 ? 10.0 : _niceStep(span);
+  final raw = span <= 40 ? 10.0 : _niceStep(span);
+  final interval = raw.round().clamp(1, 1 << 30).toDouble();
   return EggYAxis(min: min, max: max, interval: interval);
 }

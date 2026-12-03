@@ -76,27 +76,39 @@ SeriesGrain grainForRange(String from, String to) {
   return SeriesGrain.month;
 }
 
-/// Date range for a named period ending today (week starts Monday).
+String _daysBefore(DateTime now, int days) =>
+    toIsoDate(DateTime(now.year, now.month, now.day - days));
+
+/// Same day-of-month shifted by [months], clamped to the last day of that month.
+String _shiftMonth(DateTime now, int months) {
+  final first = DateTime(now.year, now.month + months, 1);
+  final last = DateTime(first.year, first.month + 1, 0).day;
+  final day = now.day < last ? now.day : last;
+  return toIsoDate(DateTime(first.year, first.month, day));
+}
+
+/// Date range for a named period ending today.
 PeriodRange periodRange(PeriodKind period, [DateTime? now]) {
-  final to = todayIso(now);
+  final n = now ?? DateTime.now();
+  final to = todayIso(n);
   switch (period) {
     case PeriodKind.day:
       return PeriodRange(from: to, to: to, grain: SeriesGrain.day);
     case PeriodKind.week:
       return PeriodRange(
-        from: weekStartIso(now),
+        from: _daysBefore(n, 6),
         to: to,
         grain: SeriesGrain.day,
       );
     case PeriodKind.month:
       return PeriodRange(
-        from: monthStartIso(now),
+        from: _shiftMonth(n, -1),
         to: to,
         grain: SeriesGrain.day,
       );
     case PeriodKind.year:
       return PeriodRange(
-        from: yearStartIso(now),
+        from: _shiftMonth(n, -12),
         to: to,
         grain: SeriesGrain.month,
       );

@@ -18,6 +18,20 @@ void main() {
     expect(mixed.min, 10);
     expect(mixed.max, 110);
     expect(eggYAxis([4, 8]).min, 0);
+    final zeros = eggYAxis([0, 0]);
+    expect(zeros.min, 0);
+    expect(zeros.max, 10);
+    expect(zeros.interval, 10);
+    for (final axis in [
+      flat,
+      mixed,
+      zeros,
+      eggYAxis([100]),
+    ]) {
+      expect(axis.min % 1, 0);
+      expect(axis.max % 1, 0);
+      expect(axis.interval % 1, 0);
+    }
   });
 
   test('labels day, month, and year buckets as specified', () {

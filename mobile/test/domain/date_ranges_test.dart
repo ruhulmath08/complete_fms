@@ -16,20 +16,72 @@ void main() {
     expect(weekStartIso(DateTime(2026, 1, 1)), '2025-12-29');
   });
 
-  test('default week range is Monday to today with daily grain', () {
+  test('week range is the past 7 days with daily grain', () {
     final r = periodRange(PeriodKind.week, friday);
-    expect(r.from, '2026-11-09');
+    expect(r.from, '2026-11-07');
     expect(r.to, '2026-11-13');
     expect(r.grain, SeriesGrain.day);
   });
 
   test('period ranges for day, month and year', () {
-    expect(periodRange(PeriodKind.day, friday),
-        const PeriodRange(from: '2026-11-13', to: '2026-11-13', grain: SeriesGrain.day));
-    expect(periodRange(PeriodKind.month, friday).from, '2026-11-01');
+    expect(
+      periodRange(PeriodKind.day, friday),
+      const PeriodRange(
+        from: '2026-11-13',
+        to: '2026-11-13',
+        grain: SeriesGrain.day,
+      ),
+    );
+    expect(periodRange(PeriodKind.month, friday).from, '2026-10-13');
+    expect(periodRange(PeriodKind.month, friday).grain, SeriesGrain.day);
     final year = periodRange(PeriodKind.year, friday);
-    expect(year.from, '2026-01-01');
+    expect(year.from, '2025-11-13');
+    expect(year.to, '2026-11-13');
     expect(year.grain, SeriesGrain.month);
+  });
+
+  test('rolling windows match the approved dates and short-month clamps', () {
+    final december = DateTime(2026, 12, 3, 12);
+    expect(
+      periodRange(PeriodKind.week, december),
+      const PeriodRange(
+        from: '2026-11-27',
+        to: '2026-12-03',
+        grain: SeriesGrain.day,
+      ),
+    );
+    expect(
+      periodRange(PeriodKind.month, december),
+      const PeriodRange(
+        from: '2026-11-03',
+        to: '2026-12-03',
+        grain: SeriesGrain.day,
+      ),
+    );
+    expect(
+      periodRange(PeriodKind.year, december),
+      const PeriodRange(
+        from: '2025-12-03',
+        to: '2026-12-03',
+        grain: SeriesGrain.month,
+      ),
+    );
+    expect(
+      periodRange(PeriodKind.month, DateTime(2026, 3, 31)),
+      const PeriodRange(
+        from: '2026-02-28',
+        to: '2026-03-31',
+        grain: SeriesGrain.day,
+      ),
+    );
+    expect(
+      periodRange(PeriodKind.year, DateTime(2028, 2, 29)),
+      const PeriodRange(
+        from: '2027-02-28',
+        to: '2028-02-29',
+        grain: SeriesGrain.month,
+      ),
+    );
   });
 
   test('clampToToday and normalizeRange block future dates', () {
