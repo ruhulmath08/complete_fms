@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Seed a client-demo farm for the last 90 days through today.
 
+Egg collections run from 1 January of this year so the egg graph has a point in every month.
+
 Usage (from backend/ with venv active):
 
     python scripts/seed_demo_data.py
@@ -14,6 +16,7 @@ Sign in as:
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -173,6 +176,9 @@ def _session_liters(baseline: float, day_offset: int, *, sick: bool) -> tuple[fl
 # Morning baselines for the 15 dual-purpose cows. Index 0 is Rani.
 _BOTH_BASELINES = (12.5, 9.2, 11.0, 10.4, 8.8, 13.1, 9.6, 10.8, 8.5, 11.6, 9.9, 12.0, 8.2, 10.2, 11.4)
 LAYER_HENS = 1000
+LOCAL_HENS = 40
+DUCKS = 28
+ARCHIVED_LAYERS = 15
 
 
 def _day_milk_liters(day_offset: int) -> float:
@@ -185,13 +191,36 @@ def _day_milk_liters(day_offset: int) -> float:
     return round(total, 1)
 
 
-def _layer_eggs(day_offset: int) -> int:
-    """About a 72% lay rate for the 1,000 hens."""
-    return 720 + ((day_offset % 5) - 2) * 6
+def _egg_year_start(today: date) -> date:
+    return date(today.year, 1, 1)
 
 
-def _duck_eggs(day_offset: int) -> int:
-    return 16 + (day_offset % 3)
+# Lay rate stays inside 80–90%. Winter is near the top of the band, mid-year near the bottom.
+_LAY_RATES = (0.90, 0.89, 0.88, 0.86, 0.84, 0.82, 0.80, 0.81, 0.83, 0.86, 0.88, 0.90)
+
+
+def _lay_rate(day: date) -> float:
+    wobble = ((day.toordinal() % 5) - 2) * 0.004
+    return min(0.90, max(0.80, _LAY_RATES[day.month - 1] + wobble))
+
+
+def _eggs_for(birds: int, day: date) -> int:
+    """Eggs for a flock that can lay, clamped to 80–90% of those birds."""
+    low = math.ceil(birds * 0.80)
+    high = math.floor(birds * 0.90)
+    return min(high, max(low, round(birds * _lay_rate(day))))
+
+
+def _layer_eggs(day: date) -> int:
+    return _eggs_for(LAYER_HENS, day)
+
+
+def _duck_eggs(day: date) -> int:
+    return _eggs_for(DUCKS, day)
+
+
+def _local_eggs(day: date) -> int:
+    return _eggs_for(LOCAL_HENS, day)
 
 
 def _get_or_create_owner(session) -> OwnerModel:
@@ -393,20 +422,44 @@ def _seed_poultry(session, owner_id, today: date) -> list:
         acquired_by="purchased",
         purchase_date=started,
         purchase_price=_dec("280000.00"),
-        notes="1,000 Sonali hens from the Joydebpur hatchery. About 72% lay rate.",
+        notes="1,000 laying Sonali hens from the Joydebpur hatchery. They lay about 80–90%.",
         is_archived=False,
     )
     ducks = PoultryGroupModel(
         owner_id=owner_id,
         poultry_type="duck",
         name="Pond ducks",
-        bird_count=28,
+        bird_count=DUCKS,
         date_acquired=started,
         acquired_by="purchased",
         purchase_date=started,
         purchase_price=_dec("8400.00"),
         notes="Local ducks on the farm pond. Eggs sold with the hen eggs.",
         is_archived=False,
+    )
+    local = PoultryGroupModel(
+        owner_id=owner_id,
+        poultry_type="local",
+        name="Homestead local hens",
+        bird_count=LOCAL_HENS,
+        date_acquired=started,
+        acquired_by="purchased",
+        purchase_date=started,
+        purchase_price=_dec("8000.00"),
+        notes="40 deshi hens that lay. Counted in the egg-graph quantity. Cocks are not included.",
+        is_archived=False,
+    )
+    retired = PoultryGroupModel(
+        owner_id=owner_id,
+        poultry_type="layer",
+        name="Retired layer shed",
+        bird_count=ARCHIVED_LAYERS,
+        date_acquired=started,
+        acquired_by="purchased",
+        purchase_date=started,
+        purchase_price=_dec("4200.00"),
+        notes="Sold on. Archived, so these birds are not on the egg graph.",
+        is_archived=True,
     )
     broilers = PoultryGroupModel(
         owner_id=owner_id,
@@ -420,18 +473,18 @@ def _seed_poultry(session, owner_id, today: date) -> list:
         notes="Current meat batch. Previous batch was sold about a month ago.",
         is_archived=False,
     )
-    groups = [layers, ducks, broilers]
+    groups = [layers, ducks, local, retired, broilers]
     session.add_all(groups)
     session.flush()
 
-    for day_offset in range(_history_start_offset(), -1, -1):
-        day = today - timedelta(days=day_offset)
+    egg_day = _egg_year_start(today)
+    while egg_day <= today:
         session.add(
             EggProductionModel(
                 poultry_group_id=layers.id,
                 owner_id=owner_id,
-                produced_at=_at(day, hour=9),
-                quantity=_dec(_layer_eggs(day_offset)),
+                produced_at=_at(egg_day, hour=9),
+                quantity=_dec(_layer_eggs(egg_day)),
                 unit="pcs",
                 price_per_unit=_dec(EGG_PRICE),
                 note="Morning collection from Layer Shed A",
@@ -441,13 +494,28 @@ def _seed_poultry(session, owner_id, today: date) -> list:
             EggProductionModel(
                 poultry_group_id=ducks.id,
                 owner_id=owner_id,
-                produced_at=_at(day, hour=9, minute=30),
-                quantity=_dec(_duck_eggs(day_offset)),
+                produced_at=_at(egg_day, hour=9, minute=30),
+                quantity=_dec(_duck_eggs(egg_day)),
                 unit="pcs",
                 price_per_unit=_dec(EGG_PRICE),
                 note="Duck eggs from the pond",
             )
         )
+        session.add(
+            EggProductionModel(
+                poultry_group_id=local.id,
+                owner_id=owner_id,
+                produced_at=_at(egg_day, hour=9, minute=45),
+                quantity=_dec(_local_eggs(egg_day)),
+                unit="pcs",
+                price_per_unit=_dec(EGG_PRICE),
+                note="Eggs from the homestead local hens",
+            )
+        )
+        egg_day += timedelta(days=1)
+
+    for day_offset in range(_history_start_offset(), -1, -1):
+        day = today - timedelta(days=day_offset)
         session.add(
             PoultryFeedingModel(
                 poultry_group_id=layers.id,
@@ -700,7 +768,7 @@ def _seed_ledger(session, owner_id, today: date) -> None:
         day = today - timedelta(days=day_offset)
         market = "Konabari haat" if day.weekday() in (4, 5) else "regular buyers"
         liters = _day_milk_liters(day_offset)
-        eggs = _layer_eggs(day_offset) + _duck_eggs(day_offset)
+        eggs = _layer_eggs(day) + _duck_eggs(day) + _local_eggs(day)
         milk_note = f"Milk from Rani and Moti, sold to {market}"
         if _rani_sick(day_offset):
             milk_note = f"Milk sale to {market} — Rani's yield is down after treatment"
@@ -720,7 +788,7 @@ def _seed_ledger(session, owner_id, today: date) -> None:
             day=day,
             category="product_sale",
             amount=f"{eggs * 12:.2f}",
-            note=f"Eggs from Layer Shed A and the pond ducks, sold to {market}",
+            note=f"Eggs from the layers, local hens, and pond ducks, sold to {market}",
         )
         if day_offset % 7 == 0:
             _add_ledger(
@@ -841,7 +909,19 @@ def seed(*, reset: bool) -> None:
         print("  Show:")
         print("    - 25 cows: 15 dual-purpose, milked twice a day; 10 meat bulls")
         print("    - Rani's yield dips 12–14 days ago")
-        print("    - 1,000 Sonali hens, 28 ducks, broiler batch 8 started 32 days ago")
+        print(
+            "    - Quantity is hens and ducks that lay: 1,000 layers, 40 local hens, 28 ducks"
+        )
+        print(
+            "    - Broilers and 15 archived layers are not in that quantity"
+        )
+        print(
+            "    - Daily eggs stay between 80% and 90% of those birds"
+        )
+        print(
+            f"    - Eggs every day from {_egg_year_start(today).isoformat()} through today"
+        )
+        print("    - Broiler batch 8 started 32 days ago")
         print("    - Boro rice still in the field; tomato and bottle gourd are being picked")
         print("    - Ledger milk and egg sales match that day's production")
     except Exception:
