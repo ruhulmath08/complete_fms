@@ -3,15 +3,15 @@ id: 047-egg-average-mobile
 unit: 003-egg-average-mobile
 intent: 008-egg-production-daily-average
 type: simple-construction-bolt
-status: planned
+status: in-progress
 stories:
   - 001-mobile-rolling-windows
   - 002-mobile-plot-api-points
   - 003-mobile-integer-y-axis
 created: "2026-12-03T06:33:00Z"
-started: null
+started: "2026-12-03T06:53:00Z"
 completed: null
-current_stage: null
+current_stage: plan
 stages_completed: []
 requires_bolts:
   - 045-egg-average-api
