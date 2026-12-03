@@ -3,22 +3,25 @@ id: 046-egg-average-web
 unit: 002-egg-average-web
 intent: 008-egg-production-daily-average
 type: simple-construction-bolt
-status: in-progress
+status: complete
 stories:
   - 001-web-rolling-windows
   - 002-web-plot-api-points
   - 003-web-integer-y-axis
-created: "2026-12-03T06:33:00Z"
-started: "2026-12-03T06:48:00Z"
-completed: null
-current_stage: test
+created: '2026-12-03T06:33:00Z'
+started: '2026-12-03T06:48:00Z'
+completed: '2026-12-03T06:52:59Z'
+current_stage: null
 stages_completed:
   - name: plan
-    completed: "2026-12-03T06:50:00Z"
+    completed: '2026-12-03T06:50:00Z'
     artifact: implementation-plan.md
   - name: implement
-    completed: "2026-12-03T06:52:00Z"
+    completed: '2026-12-03T06:52:00Z'
     artifact: implementation-walkthrough.md
+  - name: test
+    completed: '2026-12-03T06:52:59Z'
+    artifact: test-walkthrough.md
 requires_bolts:
   - 045-egg-average-api
 enables_bolts: []

@@ -2,9 +2,9 @@
 unit: 002-egg-average-web
 intent: 008-egg-production-daily-average
 phase: inception
-status: ready
-created: "2026-12-03T06:33:00Z"
-updated: "2026-12-03T06:33:00Z"
+status: complete
+created: '2026-12-03T06:33:00Z'
+updated: '2026-12-03T06:33:00Z'
 unit_type: web
 default_bolt_type: simple-construction-bolt
 ---

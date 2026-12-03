@@ -2,11 +2,11 @@
 id: 001-web-rolling-windows
 unit: 002-egg-average-web
 intent: 008-egg-production-daily-average
-status: draft
+status: complete
 priority: must
-created: "2026-12-03T06:33:00Z"
+created: '2026-12-03T06:33:00Z'
 assigned_bolt: 046-egg-average-web
-implemented: false
+implemented: true
 ---
 
 # Story: 001-web-rolling-windows
