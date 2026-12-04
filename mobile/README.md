@@ -22,22 +22,22 @@ Signed-in shell: navigation drawer (domain destinations + profile / farm setting
 cd mobile
 flutter pub get
 flutter gen-l10n
-flutter run
+flutter run --flavor development -t lib/main_development.dart
 ```
 
 Requires the backend API (see [`../backend/README.md`](../backend/README.md)). For demo login: `demo@completefms.com` / `Password1` after seeding.
 
 ## API base URL
 
-Default: `http://10.0.2.2:8000` (Android emulator → host machine).
+The flavor chooses the default host. Production keeps `http://10.0.2.2:8000`. Development uses port `8001` and staging uses port `8002` on that same emulator address. See [`../docs/05-flutter-flavors.md`](../docs/05-flutter-flavors.md).
 
-Override:
+Override one run:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=http://localhost:8000
+flutter run --flavor development -t lib/main_development.dart --dart-define=API_BASE_URL=http://localhost:8000
 ```
 
-Use your machine LAN IP for a physical device.
+Use your machine LAN IP for a physical device. Android requires `--flavor`.
 
 ## Scripts / checks
 
