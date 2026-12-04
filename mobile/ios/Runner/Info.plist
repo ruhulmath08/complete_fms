@@ -7,7 +7,7 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
-		<string>Farm Manager</string>
+		<string>$(APP_DISPLAY_NAME)</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Choose a profile photo for your farm owner account.</string>
 		<key>CFBundleExecutable</key>

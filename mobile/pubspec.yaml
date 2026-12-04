@@ -41,6 +41,7 @@ flutter:
 
   assets:
     - assets/animations/farm_loading.gif
+    - assets/images/logo.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

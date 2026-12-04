@@ -2,9 +2,9 @@
 
 ## Overview
 
-- **Total stories**: 100
-- **Generated**: 100
-- **Last updated**: 2026-12-03T06:33:00Z
+- **Total stories**: 105
+- **Generated**: 105
+- **Last updated**: 2026-12-03T09:28:00Z
 
 ---
 
@@ -727,10 +727,47 @@
 **Priority**: must
 **Path**: `memory-bank/intents/008-egg-production-daily-average/units/003-egg-average-mobile/stories/003-mobile-integer-y-axis.md`
 
+### 009-mobile-flavors
+
+### 001-flavor-entry-points.md ✅ GENERATED
+
+**Title**: Flavor entry points
+**Unit**: `001-mobile-flavors`
+**Priority**: must
+**Path**: `memory-bank/intents/009-mobile-flavors/units/001-mobile-flavors/stories/001-flavor-entry-points.md`
+
+### 002-production-identity.md ✅ GENERATED
+
+**Title**: Production identity
+**Unit**: `001-mobile-flavors`
+**Priority**: must
+**Path**: `memory-bank/intents/009-mobile-flavors/units/001-mobile-flavors/stories/002-production-identity.md`
+
+### 003-separate-installs.md ✅ GENERATED
+
+**Title**: Separate installs
+**Unit**: `001-mobile-flavors`
+**Priority**: must
+**Path**: `memory-bank/intents/009-mobile-flavors/units/001-mobile-flavors/stories/003-separate-installs.md`
+
+### 004-flavor-api-hosts.md ✅ GENERATED
+
+**Title**: Flavor API hosts
+**Unit**: `001-mobile-flavors`
+**Priority**: must
+**Path**: `memory-bank/intents/009-mobile-flavors/units/001-mobile-flavors/stories/004-flavor-api-hosts.md`
+
+### 005-flavor-document.md ✅ GENERATED
+
+**Title**: Flavor document
+**Unit**: `001-mobile-flavors`
+**Priority**: must
+**Path**: `memory-bank/intents/009-mobile-flavors/units/001-mobile-flavors/stories/005-flavor-document.md`
+
 ## Stories by Status
 
 - **Planned**: 0
-- **Generated**: 100
+- **Generated**: 105
 - **In Progress**: 0
 - **Completed**: 0
 
@@ -781,3 +818,4 @@
 - `045-egg-average-api` (ddd-construction-bolt): 001-egg-production-points, 002-laying-bird-hen-count, 003-eggs-per-day
 - `046-egg-average-web` (simple-construction-bolt): 001-web-rolling-windows, 002-web-plot-api-points, 003-web-integer-y-axis
 - `047-egg-average-mobile` (simple-construction-bolt): 001-mobile-rolling-windows, 002-mobile-plot-api-points, 003-mobile-integer-y-axis
+- `048-mobile-flavors` (simple-construction-bolt): 001-flavor-entry-points, 002-production-identity, 003-separate-installs, 004-flavor-api-hosts, 005-flavor-document
