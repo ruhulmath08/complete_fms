@@ -6,6 +6,9 @@ Desktop.ini
 
 # Editors / IDE
 .idea/
+!mobile/.idea/
+mobile/.idea/*
+!mobile/.idea/runConfigurations/
 .vscode/
 *.swp
 *.swo
