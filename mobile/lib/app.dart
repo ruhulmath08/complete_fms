@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/infrastructure/config/app_flavor.dart';
 import 'package:mobile/infrastructure/di/injection.dart';
 import 'package:mobile/infrastructure/router/app_router.dart';
 import 'package:mobile/infrastructure/theme/app_theme.dart';
@@ -29,7 +30,7 @@ class FarmManagerApp extends StatelessWidget {
       child: BlocBuilder<LocaleCubit, Locale>(
         builder: (context, locale) {
           return MaterialApp.router(
-            title: 'Farm Manager',
+            title: AppFlavorConfig.current.launcherName,
             theme: AppTheme.light(),
             locale: locale,
             supportedLocales: AppLocalizations.supportedLocales,
